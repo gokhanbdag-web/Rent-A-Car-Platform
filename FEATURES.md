@@ -20,5 +20,8 @@ Delivery address autocomplete is exposed exclusively in the reservation form, no
 - For multi-vendor mode, per-company versus global delivery origin remains to be confirmed. Test boundary, unlimited, missing coordinates and tampered requests. Implementation pending.
 
 ## Rental core implementation
-- Implemented, not yet CI verified: standalone Haversine delivery radius validation and rental period overlap / 24-hour billing calculation.
+- Implemented, CI passed in PR #1: standalone Haversine delivery radius validation and rental period overlap / 24-hour billing calculation.
 - Pending: database, settings, trusted geocoding, booking integration, fleet locking, UI and removal of villa modules. No production readiness claim.
+
+## Fleet schema
+- Implemented, pending integration and database verification: vehicle model catalog, plate-level fleet units, rental allocation time windows and indexes. No branch or geographic vehicle fields. Legacy booking linkage is transitional; transaction locking and application integration remain pending.
