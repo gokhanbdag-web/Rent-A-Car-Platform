@@ -23,7 +23,22 @@ Delivery address autocomplete is exposed exclusively in the reservation form, no
 - Implemented, CI passed in PR #1: standalone Haversine delivery radius validation and rental period overlap / 24-hour billing calculation.
 - Pending: database, settings, trusted geocoding, booking integration, fleet locking, UI and removal of villa modules. No production readiness claim.
 
-## Fleet schema
-- Implemented, pending integration and database verification: vehicle model catalog, plate-level fleet units, rental allocation time windows and indexes. No branch or geographic vehicle fields. Legacy booking linkage is transitional; transaction locking and application integration remain pending.
+## Competitor parity backlog (R10 listing supplied by owner, 2026-12-03)
+All items below are planned or inherited pending rental-specific verification, not completed claims.
+- Installer/demo: preserve single/multi-company installer, optional car-only demo, responsive theme, safe isolated demo mode (no real payments or outbound notifications).
+- Localization: English source/default, Turkish, German, French, Arabic (RTL), Russian; public/admin strings, content, language selector and persisted preference; retain extensible languages.
+- SEO/CMS: vehicle structured data, sitemap, robots, metadata, SEO analysis, blog CRUD/categories/cover/slug/reading time/view counter/rich editor, editable legal and custom pages, visual editor; verify inherited features. Optional consent-aware Analytics and three disabled-by-default AdSense placements; no Google Maps/Places.
+- Booking: staged vehicle selection, pickup/return addresses and times, price summary, payment choice, transfer account and reference, secure guest lookup using reference plus email verification, customer booking history/details/cancellation; preserve online payments and refund flows.
+- Fleet/admin: AJAX CRUD, model and plate-level units, fuel/transmission/seats/luggage/color, daily price, active status, sort order; configurable equipment groups/icons with 40+ initial equipment options; multiple photos, primary photo, preview, drag ordering/deletion, client Canvas compression plus server MIME/size validation. Dashboard totals, available/rented/maintenance counts, monthly revenue chart, latest ten bookings/five members, pending approvals; status filters, approve/reject/complete, admin notes, customer/payment details, member status.
+- Delivery: no branches or fixed vehicle locations; business address and reservation-only delivery/return autocomplete via OSM, radius/unlimited and server validation; weekly hours, closed days, holidays and exceptions; validate pickup/return times.
+- Rental rules: global and vehicle-specific rules, AJAX CRUD/order, min/max rental days, advance booking limit, driver age/license tenure, mileage limits/overage, deposits. Preserve seasonal rates, extras, maintenance, inspections, contracts and fleet locking roadmap.
+- Notifications: reuse SMTP/outbox and Netgsm; add Telegram bot token/chat ID and test send, WhatsApp configurable approved API endpoint/token and test send; event toggles for registration, booking, approval/rejection/cancellation. Encrypt secrets, redact logs, restrict endpoint requests against SSRF.
+- Settings: identity/logo/favicon, homepage, contact/social, bank transfer, SMTP, SEO/analytics/ads, rental rules, languages. Audit admin/auth/fleet/booking actions with timestamps/IP subject to retention/privacy. Verify CSRF, output escaping, prepared statements, session rotation/cookie flags, configurable throttling, upload validation and server access hardening.
+- Preserve inherited marketplace approvals, commissions/payouts, finance, PayTR/iyzico, refunds, favorites, verified reviews, messaging, themes where suitable; verify independently. Competitor claims are not independently tested.
 
-- Added MySQL 8 fleet migration smoke CI, including repeat application and multiple plates per model; results pending.
+## Scope exclusion: external calendar synchronization
+- External iCal import/export, feed URLs, scheduled synchronization, external calendar settings, logs and related UI are excluded from Rent a Car. Remove inherited implementation and obsolete schema dependencies after checking shared references; do not modify Villa repository.
+- Preserve internal fleet availability calendar, booking overlap prevention, maintenance blocks and pickup/return scheduling. No external calendar integration planned. Code cleanup pending.
+
+## Fleet schema
+- Implemented: vehicle model catalog, plate-level fleet units and rental allocations. MySQL 8 smoke passed on prior PR head; revalidation required after merge conflict resolution. Booking integration and locking pending.
