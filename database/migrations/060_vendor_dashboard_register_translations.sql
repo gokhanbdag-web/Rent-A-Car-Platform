@@ -1,0 +1,22 @@
+INSERT INTO translations(language_code,translation_key,translation_value) VALUES
+('en','vendor.dashboard.title','Host dashboard'),
+('en','vendor.dashboard.hello','Hello,'),
+('en','vendor.dashboard.status','Application status:'),
+('en','vendor.dashboard.approved','You can manage your properties and add new listings.'),
+('en','vendor.dashboard.pending','Your application is under review. You can prepare draft listings in the meantime.'),
+('en','vendor.dashboard.bookings','Bookings'),
+('en','vendor.dashboard.properties','My properties ('),
+('en','vendor.dashboard.add','Add property'),
+('en','vendor.dashboard.site','View website'),
+('en','vendor.register.title','Host application'),
+('en','vendor.register.heading','Create a host account'),
+('en','vendor.register.intro','Apply to list properties on the platform. You can publish listings after administrator approval.'),
+('en','vendor.register.business','Business / host name'),
+('en','vendor.register.username','Username'),
+('en','vendor.register.email','Email'),
+('en','vendor.register.phone','Phone'),
+('en','vendor.register.password','Password (at least 10 characters)'),
+('en','vendor.register.submit','Submit application'),
+('en','vendor.register.home','Home'),
+('en','vendor.register.login','Log in')
+ON DUPLICATE KEY UPDATE translation_value=VALUES(translation_value);

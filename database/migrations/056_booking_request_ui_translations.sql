@@ -1,0 +1,23 @@
+INSERT INTO translations(language_code,translation_key,translation_value) VALUES
+('en','booking.request_title','Booking request'),
+('en','booking.intro','Choose your dates to check availability and total price instantly.'),
+('en','booking.check_in','Check-in date'),
+('en','booking.check_out','Check-out date'),
+('en','booking.guests','Number of guests'),
+('en','booking.submit','Send booking request'),
+('en','booking.cleaning_fee','Cleaning fee'),
+('en','booking.total','Total'),
+('en','booking.back','Back to property'),
+('en','booking.messages','Messages'),
+('en','booking.max_guests','Up to'),
+('en','booking.per_night','/ night from'),
+('en','booking.weekend_night','Weekend night:'),
+('en','booking.nights','nights'),
+('en','booking.date_order','Check-out must be after check-in.'),
+('en','booking.checking','Checking availability and price…'),
+('en','booking.unavailable','Could not check these dates.'),
+('en','booking.network_error','Live availability could not be checked. The server will recheck dates when you submit.'),
+('en','booking.select_dates','Please select available dates.'),
+('en','booking.notice','No payment is collected at this stage. Your booking request will be reviewed by the host or administrator.'),
+('en','booking.guests_short','guests')
+ON DUPLICATE KEY UPDATE translation_value=VALUES(translation_value);

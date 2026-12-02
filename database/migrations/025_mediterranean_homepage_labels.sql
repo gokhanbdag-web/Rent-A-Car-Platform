@@ -1,0 +1,21 @@
+-- Additional editable labels used by the Mediterranean homepage.
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_latest_eyebrow','en','NEW ARRIVALS');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_latest_link','en','View all villas');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_concepts_eyebrow','en','EXPLORE YOUR HOLIDAY');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_concepts_count_label','en','villa options');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_collections_eyebrow','en','HANDPICKED FOR YOU');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_collection_count_suffix','en','selected from available villas');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_collection_link','en','View all');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_regions_eyebrow','en','START EXPLORING');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_reviews_eyebrow','en','GUEST EXPERIENCES');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_review_verified_label','en','Verified stay review');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_faq_eyebrow','en','HELP CENTER');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_support_eyebrow','en','LIVE SUPPORT');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_support_whatsapp_label','en','Message us on WhatsApp');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_footer_regions_title','en','Popular Destinations');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_footer_categories_title','en','Villa Collections');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_footer_contact_title','en','Contact');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_guest_unit','en','guests');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_bedroom_unit','en','bedrooms');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_night_unit','en','nights');
+INSERT IGNORE INTO site_content(content_key,language_code,content_value) VALUES('home_empty_photo','en','Villa photo');

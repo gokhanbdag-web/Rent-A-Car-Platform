@@ -1,0 +1,16 @@
+INSERT IGNORE INTO amenities(name,icon,is_active,sort_order) VALUES
+('Private swimming pool','waves',1,10),
+('Sea view','sun',1,20),
+('Wi-Fi','wifi',1,30),
+('Air conditioning','snowflake',1,40),
+('Free parking','car',1,50),
+('Hot tub','bath',1,60),
+('Fully equipped kitchen','chef-hat',1,70),
+('Fireplace','flame',1,80),
+('Garden','trees',1,90),
+('Pet friendly','paw-print',1,100),
+('Barbecue area','grill',1,110),
+('Children pool','waves',1,120),
+('Near the beach','umbrella',1,130),
+('Washing machine','washing-machine',1,140),
+('Smart TV','tv',1,150);

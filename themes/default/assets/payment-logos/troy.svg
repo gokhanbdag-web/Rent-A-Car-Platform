@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 58" role="img" aria-labelledby="title">
+  <title id="title">TROY</title>
+  <g fill="#45535B" font-family="Arial, Helvetica, sans-serif" font-size="45" font-style="italic" font-weight="900">
+    <text x="2" y="43" letter-spacing="-4">tr</text>
+    <text x="91" y="43">y</text>
+  </g>
+  <circle cx="75" cy="28" r="17" fill="#00B9C8"/>
+  <circle cx="75" cy="28" r="8" fill="#fff"/>
+  <path d="M69 13.5 73 13.5 81 42.5 77 42.5Z" fill="#fff"/>
+  <text x="127" y="18" fill="#45535B" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="700">®</text>
+</svg>

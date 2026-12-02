@@ -1,0 +1,2143 @@
+body[data-villa-theme]{background:#fbf8f0;;}body[data-villa-theme] .site-header{background:#fffaf0;border-color:#e9dfca}body[data-villa-theme] .brand{;;;}body[data-villa-theme] .hero{background:linear-gradient(115deg,#f0e4cc,#dce4d2);padding:56px 0}body[data-villa-theme] .hero-card{background:#fffaf0}body[data-villa-theme] .search{border-radius:18px;box-shadow:0 12px 35px #74634420}body[data-villa-theme] .stay{border-radius:20px;background:#fffdf8}body[data-villa-theme] .stay-photo{border-radius:20px}body[data-villa-theme] .section h2{;;}body[data-villa-theme] .search-submit{background:#71845d}body[data-villa-theme] .site-footer{background:#52634b;;}
+
+
+/* Layout signature: wide coastal hero, roomy sections and soft editorial cards. */
+body[data-villa-theme] .hero{padding:48px 0 72px}body[data-villa-theme] .hero .wrap{width:min(1380px,calc(100% - 32px))}body[data-villa-theme] .hero-card{min-height:560px;background-position:center 54%;box-shadow:0 22px 55px #7b73552b}body[data-villa-theme] .hero-copy{max-width:850px;padding:64px 7%}body[data-villa-theme] .search-enhanced{grid-template-columns:minmax(220px,1.6fr) repeat(3,minmax(130px,1fr));align-items:stretch}body[data-villa-theme] .section{padding-top:70px;padding-bottom:70px}body[data-villa-theme] .cards{gap:22px}body[data-villa-theme] .stay{padding:9px 9px 18px;box-shadow:0 8px 24px #71654a12}body[data-villa-theme] .stay-photo{height:190px}
+@media(max-width:760px){body[data-villa-theme] .hero-card{min-height:620px}body[data-villa-theme] .search-enhanced{grid-template-columns:1fr 1fr}body[data-villa-theme] .hero-copy{padding:38px 24px}}
+
+
+/* Complete coastal presentation: airy masthead, soft panels and warm cards. */
+body[data-villa-theme] .theme-header{position:relative;z-index:50;background:#fffaf0;border-bottom:1px solid #e7ddc9;box-shadow:0 5px 22px #645b4510}
+body[data-villa-theme] .theme-header-inner{width:min(1320px,calc(100% - 44px));min-height:88px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:28px}
+body[data-villa-theme] .theme-brand{display:flex;flex-direction:column;text-decoration:none;gap:1px;;min-width:190px}
+body[data-villa-theme] .theme-brand-name{;}
+body[data-villa-theme] .theme-brand small{;;;;}
+body[data-villa-theme] .theme-header .nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+body[data-villa-theme] .theme-header .nav a{display:inline-flex;align-items:center;padding:11px 14px;border-radius:999px;;text-decoration:none;;;transition:background .2s,color .2s}
+body[data-villa-theme] .theme-header .nav a:hover{background:#e9efdf;;}
+body[data-villa-theme] .theme-menu-toggle{display:none}
+body[data-villa-theme] .hero{background:#f4eee1;padding:42px 0 72px}
+body[data-villa-theme] .hero-card{min-height:570px;}
+body[data-villa-theme] .search-enhanced{border-radius:22px;box-shadow:0 18px 50px #534b3526}
+body[data-villa-theme] .search-field{border-right:1px solid #ece6d9}
+body[data-villa-theme] .search-submit{border-radius:15px;background:#71845d}
+body[data-villa-theme] .section-head h2{;;}
+body[data-villa-theme] .cards{gap:22px}
+body[data-villa-theme] .stay{padding:9px 9px 18px;border:1px solid #eee6d8;border-radius:22px;background:#fffdf8;box-shadow:0 8px 24px #71654a12}
+body[data-villa-theme] .stay-photo{height:205px;border-radius:16px;overflow:hidden}
+body[data-villa-theme] .intro{background:#f4eee1;padding:48px 0}
+body[data-villa-theme] .filter-panel{border:1px solid #e7ddc9;border-radius:22px;box-shadow:0 12px 35px #645b4510}
+body[data-villa-theme] .results{padding-top:32px}
+body[data-villa-theme] .grid{gap:22px}
+body[data-villa-theme] .grid .stay{padding:10px 10px 18px}
+body[data-villa-theme] .crumb{;}
+body[data-villa-theme] .title h1{;;}
+body[data-villa-theme] .gallery{border-radius:24px;overflow:hidden}
+body[data-villa-theme] .booking{border-radius:22px;box-shadow:0 12px 35px #645b4514}
+body[data-villa-theme] .description,body[data-villa-theme] .guest-reviews{border-top:1px solid #e7ddc9;padding-top:28px}
+body[data-villa-theme] footer{background:#52634b;;}
+@media(max-width:760px){
+ body[data-villa-theme] .theme-header-inner{min-height:74px;width:calc(100% - 30px)}
+  body[data-villa-theme] .theme-header .nav{position:fixed;z-index:60;top:0;right:0;bottom:0;width:min(84vw,360px);padding:90px 22px 30px;background:#fffaf0;box-shadow:-15px 0 45px #0002;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;transform:translateX(110%);transition:transform .32s ease}
+ body[data-villa-theme] .theme-header .nav.is-open{transform:translateX(0)}
+ body[data-villa-theme] .theme-header .nav a{justify-content:flex-start;border-radius:12px;padding:15px;background:#f4eee1}
+ body[data-villa-theme] .drawer-overlay{position:fixed;inset:0;z-index:55;background:#1c2a2080;opacity:0;visibility:hidden;transition:.25s}
+ body[data-villa-theme] .drawer-overlay.is-open{opacity:1;visibility:visible}
+ body[data-villa-theme] .hero-card{min-height:620px}
+ body[data-villa-theme] .search-enhanced{grid-template-columns:1fr 1fr}
+}
+
+
+/* Shared listing/detail polish across the three page templates. */
+body[data-villa-theme] .grid .photo{height:220px;overflow:hidden;margin-bottom:12px}
+body[data-villa-theme] .grid .photo img{width:100%;height:100%;object-fit:cover;display:block}
+body[data-villa-theme] .grid .stay{overflow:hidden}
+body[data-villa-theme] .results-head{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+body[data-villa-theme] .pagination a{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;margin:3px;border:1px solid currentColor;border-radius:4px}
+body[data-villa-theme] .gallery{overflow:hidden}
+body[data-villa-theme] .gallery img{object-fit:cover}
+body[data-villa-theme] .booking{padding:22px}
+body[data-villa-theme] .theme-header .nav a{white-space:nowrap}
+@media(max-width:760px){body[data-villa-theme] .grid .photo{height:205px}body[data-villa-theme] .booking{padding:17px}}
+
+
+/* Theme navigation: accessible nested links with smooth dropdown motion. */
+body[data-villa-theme] .theme-header .nav-entry{position:relative;display:flex;align-items:center;gap:3px}
+body[data-villa-theme] .theme-header .nav-entry-top{display:flex;align-items:center;gap:2px}
+body[data-villa-theme] .theme-header .nav-entry-top>a{display:inline-flex;align-items:center}
+body[data-villa-theme] .theme-header .nav-submenu-toggle{border:0;background:transparent;;cursor:pointer;padding:7px;;}
+body[data-villa-theme] .theme-header .nav-dropdown{position:absolute;top:100%;left:0;min-width:210px;padding:9px;background:var(--theme-menu-surface,#fff);border:1px solid #00000012;box-shadow:0 15px 34px #17251d20;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s;z-index:80}
+body[data-villa-theme] .theme-header .nav-entry.has-children:hover>.nav-dropdown,body[data-villa-theme] .theme-header .nav-entry.has-children:focus-within>.nav-dropdown,body[data-villa-theme] .theme-header .nav-entry.has-children.is-open>.nav-dropdown{opacity:1;visibility:visible;transform:translateY(0)}
+body[data-villa-theme] .theme-header .nav-dropdown .nav-entry{display:block}
+body[data-villa-theme] .theme-header .nav-dropdown .nav-entry-top>a{display:flex;width:100%;padding:10px 12px;border:0;white-space:normal}
+@media(max-width:760px){
+ body[data-villa-theme] .theme-header .nav-entry{display:block;width:100%}
+ body[data-villa-theme] .theme-header .nav-entry-top{width:100%;justify-content:space-between}
+ body[data-villa-theme] .theme-header .nav-entry-top>a{flex:1}
+ body[data-villa-theme] .theme-header .nav-dropdown{position:static;display:none;min-width:0;width:100%;padding:5px 8px;margin:3px 0 8px;box-shadow:none;border:0;border-left:2px solid currentColor;opacity:1;visibility:visible;transform:none;transition:none;background:transparent}
+ body[data-villa-theme] .theme-header .nav-entry.has-children.is-open>.nav-dropdown{display:block}
+}
+
+
+/* Mobile drawer stacking fix: keep the header/nav above its backdrop. */
+@media(max-width:760px){
+ body[data-villa-theme] .theme-header{position:relative!important;z-index:10010!important}
+ body[data-villa-theme] .theme-header .nav{z-index:10020!important;pointer-events:auto!important}
+ body[data-villa-theme] .theme-menu-toggle{position:relative;z-index:10030!important;pointer-events:auto!important}
+ body[data-villa-theme] .drawer-overlay{z-index:10000!important;pointer-events:auto}
+}
+
+
+/* Contrast correction: Mediterranean hero must remain readable even without a custom hero image. */
+body[data-villa-theme] .hero-card{
+ background-image:linear-gradient(105deg,rgba(25,39,28,.82) 0%,rgba(35,48,34,.62) 52%,rgba(35,48,34,.18) 100%),url('https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=2000&q=88')!important;
+ background-size:cover!important;background-position:center 54%!important;
+}
+body[data-villa-theme] .hero-copy,
+body[data-villa-theme] .hero-copy h1,
+body[data-villa-theme] .hero-copy p,
+body[data-villa-theme] .hero-copy .eyebrow{;}
+body[data-villa-theme] .hero-copy p{;}
+body[data-villa-theme] .hero-copy .eyebrow{;}
+@media(max-width:760px){
+ body[data-villa-theme] .hero-card{background-position:58% center!important}
+}
+
+
+/* Premium stay cards — Mediterranean coastal edition */
+body[data-villa-theme] .cards,
+body[data-villa-theme] .grid{gap:25px}
+body[data-villa-theme] .stay{
+ display:block;min-width:0;padding:0 0 18px;overflow:hidden;
+ border:1px solid #e8eee8;border-radius:23px;background:#fff;
+ box-shadow:0 9px 28px rgba(34,66,51,.07);
+ transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease
+}
+body[data-villa-theme] .stay:hover{
+ transform:translateY(-6px);border-color:#cbded0;
+ box-shadow:0 20px 42px rgba(34,66,51,.15)
+}
+body[data-villa-theme] .stay-photo,
+body[data-villa-theme] .grid .photo{
+ position:relative;height:250px;margin:0 0 16px;border-radius:0;overflow:hidden;background:#e8eee8
+}
+body[data-villa-theme] .stay-photo:after,
+body[data-villa-theme] .grid .photo:after{
+ content:"";position:absolute;inset:48% 0 0;background:linear-gradient(transparent,rgba(13,35,27,.18));pointer-events:none
+}
+body[data-villa-theme] .stay-photo img,
+body[data-villa-theme] .grid .photo img{width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
+body[data-villa-theme] .stay:hover .stay-photo img,
+body[data-villa-theme] .stay:hover .photo img{transform:scale(1.055)}
+body[data-villa-theme] .stay h3,
+body[data-villa-theme] .stay .meta,
+body[data-villa-theme] .stay .muted,
+body[data-villa-theme] .stay .rating-line,
+body[data-villa-theme] .stay .price,
+body[data-villa-theme] .stay .stay-price{margin-left:18px;margin-right:18px}
+body[data-villa-theme] .stay h3{;;;margin-top:0;margin-bottom:7px;;}
+body[data-villa-theme] .stay .meta,
+body[data-villa-theme] .stay .muted{;;;}
+body[data-villa-theme] .stay .rating-line{display:flex;align-items:center;gap:6px;margin-top:11px;;}
+body[data-villa-theme] .stay .rating-score{padding:4px 7px;border-radius:7px;background:#edf6ef;;;}
+body[data-villa-theme] .stay .price,
+body[data-villa-theme] .stay .stay-price{margin-top:13px;padding-top:12px;border-top:1px solid #edf1ed;;;}
+body[data-villa-theme] .stay .price strong,
+body[data-villa-theme] .stay .stay-price strong{;;;}
+@media(max-width:600px){body[data-villa-theme] .cards,body[data-villa-theme] .grid{gap:13px}body[data-villa-theme] .stay{border-radius:17px;padding-bottom:13px}body[data-villa-theme] .stay-photo,body[data-villa-theme] .grid .photo{height:158px;margin-bottom:12px}body[data-villa-theme] .stay h3,body[data-villa-theme] .stay .meta,body[data-villa-theme] .stay .muted,body[data-villa-theme] .stay .rating-line,body[data-villa-theme] .stay .price,body[data-villa-theme] .stay .stay-price{margin-left:12px;margin-right:12px}body[data-villa-theme] .stay h3{;}body[data-villa-theme] .stay .rating-line{flex-wrap:wrap;;}body[data-villa-theme] .stay .price strong,body[data-villa-theme] .stay .stay-price strong{;}}
+
+
+/* Interactive premium accommodation cards: image carousel, favorite and evidence-based badges. */
+body[data-villa-theme] .premium-stay-card{position:relative;display:flex;flex-direction:column;min-width:0}
+body[data-villa-theme] .premium-stay-card .card-gallery{position:relative;isolation:isolate;flex:0 0 auto}
+body[data-villa-theme] .premium-stay-card .card-gallery-image{display:block;width:100%;height:100%;object-fit:cover}
+body[data-villa-theme] .premium-stay-card .card-gallery-arrow{position:absolute;z-index:4;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:#fff;;;;box-shadow:0 3px 12px #0003;cursor:pointer;opacity:0;transition:opacity .2s,transform .2s}
+body[data-villa-theme] .premium-stay-card:hover .card-gallery-arrow,body[data-villa-theme] .premium-stay-card .card-gallery-arrow:focus-visible{opacity:1}
+body[data-villa-theme] .premium-stay-card .card-gallery-arrow.prev{left:11px}
+body[data-villa-theme] .premium-stay-card .card-gallery-arrow.next{right:11px}
+body[data-villa-theme] .premium-stay-card .card-gallery-count{position:absolute;z-index:3;right:12px;bottom:12px;padding:5px 9px;border-radius:30px;background:#17231dcc;;;;}
+body[data-villa-theme] .premium-stay-card .stay-badge{position:absolute;z-index:3;left:12px;top:12px;padding:7px 10px;border-radius:30px;background:#fff;;;;;box-shadow:0 3px 12px #0002}
+body[data-villa-theme] .premium-stay-card .card-favorite-form{position:absolute;z-index:5;right:12px;top:12px;margin:0}
+body[data-villa-theme] .premium-stay-card .card-favorite{display:grid;place-items:center;width:39px;height:39px;border:0;border-radius:50%;background:#fff;;;;box-shadow:0 3px 14px #0002;cursor:pointer;transition:transform .2s,color .2s}
+body[data-villa-theme] .premium-stay-card .card-favorite:hover{transform:scale(1.08)}
+body[data-villa-theme] .premium-stay-card .card-favorite.is-active{;}
+body[data-villa-theme] .premium-stay-card .stay-content{display:block;flex:1;padding:0 18px 17px;;text-decoration:none}
+body[data-villa-theme] .premium-stay-card .stay-content h3{margin-top:0}
+body[data-villa-theme] .premium-stay-card .card-gallery-data{display:none}
+@media(max-width:760px){body[data-villa-theme] .premium-stay-card .card-gallery-arrow{opacity:1;width:31px;height:31px}body[data-villa-theme] .premium-stay-card .card-favorite{width:36px;height:36px}body[data-villa-theme] .premium-stay-card .stay-content{padding-left:12px;padding-right:12px}}
+
+
+/* Phone layout: full-width accommodation and destination cards. */
+@media (max-width:600px){
+ body[data-villa-theme] .cards,
+ body[data-villa-theme] .grid,
+ body[data-villa-theme] .destination-grid,
+ body.villa-destinations-mediterranean .grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-rows:auto!important;
+  grid-auto-flow:row!important;
+  gap:16px!important;
+ }
+ body[data-villa-theme] .cards>*,
+ body[data-villa-theme] .grid>*,
+ body[data-villa-theme] .destination-grid>*,
+ body.villa-destinations-mediterranean .grid>.card{
+  grid-column:1/-1!important;
+  grid-row:auto!important;
+  width:100%;
+  min-width:0;
+  margin:0!important;
+ }
+ body.villa-destinations-mediterranean .grid>.card{height:220px!important}
+}
+
+
+
+/* Shared default-theme layout, spacing and component system. */
+body[data-villa-theme]{
+  --villa-space-1:4px;
+  --villa-space-2:8px;
+  --villa-space-3:12px;
+  --villa-space-4:16px;
+  --villa-space-5:20px;
+  --villa-space-6:24px;
+  --villa-space-8:32px;
+  --villa-space-10:40px;
+  --villa-content-gutter:clamp(16px,3vw,28px);
+  --villa-section-space:clamp(40px,4.8vw,64px);
+  background:var(--villa-background,#f7f8f6)!important;
+  color:var(--villa-text,#20332c);
+  font-family:var(--villa-font-body,system-ui,sans-serif);
+}
+body[data-villa-theme] *{scrollbar-color:var(--villa-muted,#9aa69d) var(--villa-background,#f7f8f6)}
+body[data-villa-theme] .theme-header{
+  background:var(--villa-surface,#fff)!important;
+  border-bottom:1px solid var(--villa-primary,#176b50)!important;
+  box-shadow:0 5px 24px rgba(25,45,34,.045)!important;
+}
+body[data-villa-theme] .theme-header-inner{
+  width:min(1200px,calc(100% - 48px))!important;
+  min-height:76px!important;
+  margin-inline:auto!important;
+}
+body[data-villa-theme] .theme-brand,
+body[data-villa-theme] .theme-brand-name{color:var(--villa-text)!important}
+body[data-villa-theme] .theme-brand-logo{
+  display:block;width:auto;height:auto;max-width:220px;max-height:54px;object-fit:contain;
+}
+body[data-villa-theme] .theme-header .nav a{
+  display:inline-flex;align-items:center;
+  padding:10px 12px!important;
+  border:0!important;border-radius:999px!important;
+  color:var(--villa-text)!important;
+  transition:background .2s,color .2s;
+}
+body[data-villa-theme] .theme-header .nav a:hover,
+body[data-villa-theme] .theme-header .nav a[aria-current="page"]{
+  background:var(--villa-surface,#eef3ef)!important;
+}
+body[data-villa-theme] .theme-menu-toggle{
+  border:1px solid var(--villa-primary,#176b50)!important;
+  border-radius:12px!important;
+  background:var(--villa-surface,#fff)!important;
+  box-shadow:none!important;
+}
+body[data-villa-theme] .hero{padding:0!important;background:var(--villa-background,#f7f8f6)!important}
+body[data-villa-theme] .hero-card{
+  min-height:620px!important;
+  padding:clamp(42px,5vw,68px) max(24px,calc((100vw - 1200px)/2))!important;
+  overflow:hidden!important;
+  box-shadow:none!important;
+}
+body[data-villa-theme] .hero-inner{
+  width:min(1200px,100%);margin-inline:auto;
+  gap:clamp(24px,4vw,56px);
+}
+body[data-villa-theme] .hero-filter-panel{
+  width:100%;max-width:440px;
+  padding:24px!important;
+  border-radius:20px!important;
+}
+body[data-villa-theme] .hero-filter-panel .search-enhanced{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  width:100%;max-width:none;padding:0!important;
+  border:0!important;border-radius:0!important;
+  box-shadow:none!important;background:transparent!important;
+}
+body[data-villa-theme] .hero-filter-panel .search-field{
+  min-height:74px!important;
+  padding:13px 10px!important;
+  gap:7px;
+  border-right:0!important;
+  border-bottom:1px solid var(--villa-primary,#176b50)!important;
+}
+body[data-villa-theme] .hero-filter-panel .search-submit{
+  width:100%;min-height:56px;
+  margin-top:16px;padding:14px 18px!important;
+  border-radius:12px!important;
+}
+body[data-villa-theme] .search,
+body[data-villa-theme] .search-enhanced{
+  background:var(--villa-surface,#fff)!important;
+  border:1px solid var(--villa-primary,#176b50)!important;
+  border-radius:18px!important;
+  box-shadow:0 12px 34px rgba(25,45,34,.08)!important;
+}
+body[data-villa-theme] .search-field{border-color:var(--villa-primary,#176b50)!important}
+body[data-villa-theme] input,
+body[data-villa-theme] select,
+body[data-villa-theme] textarea{
+  border-color:var(--villa-primary,#176b50)!important;
+  border-radius:10px!important;
+}
+body[data-villa-theme] .search-submit,
+body[data-villa-theme] .submit,
+body[data-villa-theme] .booking button,
+body[data-villa-theme] .booking a{
+  background:var(--villa-primary,#176b50)!important;
+  border:1px solid var(--villa-primary,#176b50)!important;
+  border-radius:11px!important;
+}
+body[data-villa-theme] .section{
+  padding-top:var(--villa-section-space)!important;
+  padding-bottom:var(--villa-section-space)!important;
+}
+body[data-villa-theme] .stay,
+body[data-villa-theme] .grid .stay,
+body[data-villa-theme] .filter-panel,
+body[data-villa-theme] .booking,
+body[data-villa-theme] .property-card,
+body[data-villa-theme] .panel,
+body[data-villa-theme] .card{
+  background:var(--villa-surface,#fff)!important;
+  border:1px solid var(--villa-primary,#176b50)!important;
+  border-radius:18px!important;
+  box-shadow:0 8px 26px rgba(25,45,34,.055)!important;
+}
+body[data-villa-theme] .stay{
+  padding:0 0 18px!important;overflow:hidden!important;
+  transition:transform .22s,box-shadow .22s!important;
+}
+body[data-villa-theme] .stay:hover{
+  transform:translateY(-3px)!important;
+  box-shadow:0 16px 34px rgba(25,45,34,.10)!important;
+}
+body[data-villa-theme] .stay-photo,
+body[data-villa-theme] .grid .photo{
+  border-radius:15px!important;overflow:hidden!important;
+  background:var(--villa-background,#f1f4f1)!important;
+}
+body[data-villa-theme] .filter-panel,
+body[data-villa-theme] .booking{padding:24px!important}
+body[data-villa-theme] .gallery{border-radius:20px!important;overflow:hidden!important}
+body[data-villa-theme] .description,
+body[data-villa-theme] .guest-reviews,
+body[data-villa-theme] .property-reviews{border-color:var(--villa-primary,#176b50)!important}
+body[data-villa-theme] footer,
+body[data-villa-theme] .site-footer{
+  background:var(--villa-surface,#eef2ee)!important;
+  border-top:1px solid var(--villa-primary,#176b50)!important;
+}
+body[data-villa-theme] .theme-header .nav .villa-logout-button,
+body[data-villa-theme] .villa-logout-button{
+  background:var(--villa-surface,#fff)!important;
+  border:1px solid var(--villa-primary,#176b50)!important;
+  border-radius:999px!important;
+}
+body[data-villa-theme] .pagination a{
+  border-radius:10px!important;border-color:var(--villa-primary,#176b50)!important;
+}
+
+/* Homepage trust row: equal cards, fixed icon geometry and a shared text rhythm. */
+body[data-villa-theme] .med-trust{
+  background-color:#3e92b6!important;
+}
+body[data-villa-theme] .med-trust-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;
+  gap:16px;
+}
+body[data-villa-theme] .med-trust-item{
+  display:grid;
+  grid-template-columns:40px minmax(0,1fr);
+  align-items:start;
+  gap:12px;
+  min-width:0;
+  min-height:112px;
+  padding:18px 16px;
+  border:1px solid var(--villa-primary,#176b50);
+  border-radius:16px;
+  background:var(--villa-surface,#fff);
+  box-shadow:0 5px 18px rgba(25,45,34,.035);
+}
+body[data-villa-theme] .med-trust-icon{
+  display:grid;place-items:center;
+  flex:0 0 40px;width:40px;height:40px;
+  border-radius:12px;
+  background:color-mix(in srgb,var(--villa-primary,#176b50) 10%,white);
+  color:var(--villa-primary,#176b50);
+  font-size:18px!important;line-height:1!important;
+}
+body[data-villa-theme] .med-trust-icon>*{font-size:18px!important;line-height:1!important}
+body[data-villa-theme] .med-trust-item>div{display:flex;flex-direction:column;min-width:0;gap:7px}
+body[data-villa-theme] .med-trust-item h3{
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.3!important;
+  letter-spacing:-.015em!important;
+  font-weight:700!important;
+  color:var(--villa-text)!important;
+  text-wrap:balance;
+}
+body[data-villa-theme] .med-trust-item p{
+  margin:0!important;
+  font-size:13px!important;
+  line-height:1.5!important;
+  color:var(--villa-muted,var(--villa-text))!important;
+}
+body[data-villa-theme] .guest-popover{padding:16px!important;border-radius:14px!important}
+body[data-villa-theme] .guest-row{padding:12px 0!important;gap:14px!important}
+
+@media(max-width:900px){
+  body[data-villa-theme] .hero-card{min-height:0!important;padding:48px 28px!important}
+  body[data-villa-theme] .hero-inner{grid-template-columns:minmax(0,1.2fr) minmax(270px,.9fr);gap:24px}
+  body[data-villa-theme] .med-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  body[data-villa-theme] .theme-header-inner{width:calc(100% - 32px)!important;min-height:68px!important}
+  body[data-villa-theme] .theme-header .nav{background:var(--villa-surface,#fff)!important}
+  body[data-villa-theme] .theme-header .nav a{
+    background:var(--villa-background,#f4f7f4)!important;
+    border-radius:10px!important;margin:2px 0!important;
+    padding:12px 14px!important;
+  }
+  body[data-villa-theme] .hero{padding:0!important}
+  body[data-villa-theme] .hero-card{min-height:0!important;padding:38px 20px 28px!important}
+  body[data-villa-theme] .hero-inner{grid-template-columns:minmax(0,1fr);gap:18px}
+  body[data-villa-theme] .hero-filter-panel{max-width:none;padding:20px!important;border-radius:17px!important}
+  body[data-villa-theme] .hero-filter-panel .search-field{min-height:68px!important;padding:12px 8px!important}
+  body[data-villa-theme] .section{padding-top:36px!important;padding-bottom:36px!important}
+  body[data-villa-theme] .filter-panel,
+  body[data-villa-theme] .booking{padding:18px!important}
+  body[data-villa-theme] .stay{border-radius:16px!important}
+  body[data-villa-theme] .stay-photo,
+  body[data-villa-theme] .grid .photo{height:210px!important}
+  body[data-villa-theme] .med-trust{padding:20px 0!important}
+  body[data-villa-theme] .med-trust-grid{grid-template-columns:1fr;gap:10px}
+  body[data-villa-theme] .med-trust-item{min-height:0;padding:15px 16px;grid-template-columns:38px minmax(0,1fr);gap:12px}
+  body[data-villa-theme] .med-trust-icon{width:38px;height:38px;flex-basis:38px}
+  body[data-villa-theme] .med-trust-item h3{font-size:14px!important;white-space:normal}
+  body[data-villa-theme] .med-trust-item p{font-size:13px!important}
+}
+@media(max-width:420px){
+  body[data-villa-theme] .theme-header-inner{width:calc(100% - 24px)!important}
+  body[data-villa-theme] .hero-card{padding:32px 16px 24px!important}
+  body[data-villa-theme] .hero-filter-panel{padding:16px!important}
+  body[data-villa-theme] .stay-photo,
+  body[data-villa-theme] .grid .photo{height:175px!important}
+}
+
+
+/* Shared platform header strip: markup lives in partials/shared-topbar.php. */
+body[data-villa-theme]{background-color:var(--villa-background)!important;}
+.villa-social-bar{
+  --villa-topbar-font-family:var(--villa-font-body);
+  --villa-topbar-font-size:var(--villa-body-size);
+  --villa-topbar-font-weight:var(--villa-body-weight);
+  position:relative;z-index:40;width:100%;background:#f5f5f0;
+  border-bottom:1px solid #e8e8df;box-sizing:border-box;;;;
+}
+.villa-social-inner{width:100%;max-width:none;min-height:64px;margin:0;padding:10px 22px;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:10px}
+.villa-social-left{grid-column:1;display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0}
+.villa-social-address{grid-column:2;text-align:center;;;;overflow-wrap:anywhere}
+.villa-social-call-center{grid-column:3;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;;;;}
+.villa-social-call-label,.villa-social-license-title,.villa-social-license-number{;}
+.villa-social-call-label,.villa-social-call-center a{white-space:nowrap}
+.villa-social-call-center a{;text-decoration:none;;}
+.villa-social-call-center a:hover{text-decoration:underline}
+.villa-social-license{grid-column:4;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;;;;overflow-wrap:anywhere}
+.villa-social-right{grid-column:4;min-height:1px}
+.villa-social-link{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;;text-decoration:none;border-radius:50%;transition:opacity .2s,background .2s}
+.villa-social-link svg{width:var(--social-icon-size,20px);height:var(--social-icon-size,20px);display:block}
+.villa-social-link--circle{background:#fff;border:1px solid currentColor}
+.villa-social-link:hover{opacity:.72}
+@media(min-width:761px){
+  body[data-villa-theme] .theme-header-inner{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:16px!important;min-width:0}
+  body[data-villa-theme] .theme-header .theme-brand{flex:0 0 auto!important;min-width:0!important}
+  body[data-villa-theme] .theme-header .nav{display:flex!important;flex:1 1 auto!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;min-width:0!important}
+  body[data-villa-theme] .theme-header .nav-entry{flex:0 0 auto!important;white-space:nowrap!important}
+  body[data-villa-theme] .theme-header .nav-entry-top{flex-wrap:nowrap!important;white-space:nowrap!important}
+  body[data-villa-theme] .theme-header .nav-entry-top>a,
+  body[data-villa-theme] .theme-header .nav .villa-logout-button{white-space:nowrap!important}
+  body[data-villa-theme] .theme-header .nav .nav-logout-entry{flex:0 0 auto!important;margin-left:4px!important}
+  body[data-villa-theme] .theme-header .nav .villa-logout-form{display:flex!important;align-items:center!important;margin:0!important;padding:0!important}
+  body[data-villa-theme] .theme-header .nav .villa-logout-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:10px 12px!important;;}
+}
+@media(max-width:760px){
+  body[data-villa-theme] .cards,body[data-villa-theme] .grid,body[data-villa-theme] .gallery-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;width:100%!important;min-width:0!important}
+  body[data-villa-theme] .cards>*,body[data-villa-theme] .grid>*,body[data-villa-theme] .gallery-grid>*{grid-column:1/-1!important;grid-row:auto!important;width:100%!important;max-width:100%!important;min-width:0!important}
+  .villa-social-inner{min-height:64px;padding:9px 12px;grid-template-columns:1fr 1fr;gap:8px}
+  .villa-social-left{grid-column:1;grid-row:1}
+  .villa-social-address{grid-column:2;grid-row:1;text-align:right;;}
+  .villa-social-call-center{grid-column:1;grid-row:2;justify-content:flex-start;;}
+  .villa-social-license{grid-column:2;grid-row:2;justify-content:flex-end;;}
+  .villa-social-right{display:none}
+  .villa-social-link{width:28px;height:28px}
+}
+
+
+/* Shared brand alignment and logo rendering. */
+.theme-header-inner{width:min(1200px,calc(100% - 48px));max-width:1200px;margin-inline:auto}.theme-brand-logo{display:block;width:auto;height:auto;max-width:220px;max-height:54px;object-fit:contain}
+@media(max-width:700px){.theme-header-inner{width:calc(100% - 28px)}.theme-brand-logo{max-width:160px;max-height:43px}}
+
+
+/* Uniform accommodation cards: image dimensions must never depend on source photo ratio. */
+body[data-villa-theme] .premium-stay-card{height:100%;min-height:0}
+body[data-villa-theme] .premium-stay-card .card-gallery{display:block;width:100%;height:250px;min-height:250px;flex:0 0 250px;overflow:hidden;background:#eaf0eb}
+body[data-villa-theme] .premium-stay-card .card-gallery-image{width:100%;height:100%;min-height:100%;object-fit:cover;object-position:center}
+body[data-villa-theme] .premium-stay-card .stay-content{display:flex;flex:1 1 auto;flex-direction:column;min-width:0}
+body[data-villa-theme] .premium-stay-card .stay-content h3{min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body[data-villa-theme] .premium-stay-card .stay-content .price{margin-top:auto;padding-top:13px}
+@media(max-width:760px){body[data-villa-theme] .premium-stay-card .card-gallery{height:185px;min-height:185px;flex-basis:185px}body[data-villa-theme] .premium-stay-card .stay-content h3{min-height:2.6em}}
+@media(max-width:420px){body[data-villa-theme] .premium-stay-card .card-gallery{height:160px;min-height:160px;flex-basis:160px}}
+
+
+/* Villa card typography and image-to-title rhythm: keep listing names visually prominent. */
+body[data-villa-theme] .premium-stay-card .stay-content{
+    display:flex!important;
+    flex:1 1 auto!important;
+    flex-direction:column!important;
+    gap:0!important;
+    padding:20px 19px 21px!important;
+    min-width:0!important;
+}
+body[data-villa-theme] .premium-stay-card .stay-content h3{
+    display:-webkit-box!important;
+    -webkit-box-orient:vertical!important;
+    -webkit-line-clamp:2!important;
+    overflow:hidden!important;
+    min-height:0!important;
+    margin:0 0 12px!important;;;"Segoe UI",sans-serif!important;;;;;;
+    text-wrap:pretty;
+}
+body[data-villa-theme] .premium-stay-card .stay-content .meta{
+    display:block;
+    margin:0 0 10px!important;;;"Segoe UI",sans-serif!important;;;;
+}
+body[data-villa-theme] .premium-stay-card .stay-content .rating-line{
+    margin:0 0 12px!important;;;;
+}
+body[data-villa-theme] .premium-stay-card .stay-content .price{
+    margin: auto 0 0!important;
+    padding-top:13px!important;;;;
+}
+body[data-villa-theme] .premium-stay-card .stay-content .price strong{;;"Segoe UI",sans-serif!important;;;;
+}
+@media(max-width:760px){
+    body[data-villa-theme] .premium-stay-card .stay-content{padding:16px 14px 18px!important}
+    body[data-villa-theme] .premium-stay-card .stay-content h3{
+        margin-bottom:10px!important;;;
+    }
+    body[data-villa-theme] .premium-stay-card .stay-content .meta{;}
+    body[data-villa-theme] .premium-stay-card .stay-content .rating-line{;}
+    body[data-villa-theme] .premium-stay-card .stay-content .price strong{;}
+}
+
+/* Align eyebrow label text with its heading and supporting copy across every section. */
+body[data-villa-theme] .pill.villa-eyebrow{
+    padding-left:0;
+}
+
+
+/* Premium villa cards: refined imagery, hierarchy and tactile interactions. */
+body[data-villa-theme] .premium-stay-card{
+  position:relative;
+  display:flex!important;
+  flex-direction:column!important;
+  height:100%;
+  min-width:0;
+  overflow:hidden!important;
+  border:1px solid color-mix(in srgb,var(--villa-primary,#176b50) 82%,transparent)!important;
+  border-radius:22px!important;
+  background:var(--villa-surface,#fff)!important;
+  box-shadow:0 5px 18px rgba(24,43,33,.045),0 1px 3px rgba(24,43,33,.035)!important;
+  transition:transform .38s cubic-bezier(.2,.75,.25,1),box-shadow .38s cubic-bezier(.2,.75,.25,1),border-color .3s ease!important;
+  isolation:isolate;
+}
+body[data-villa-theme] .premium-stay-card:hover{
+  transform:translateY(-6px)!important;
+  border-color:color-mix(in srgb,var(--villa-primary,#176b50) 24%,var(--villa-primary,#176b50))!important;
+  box-shadow:0 20px 42px rgba(24,43,33,.12),0 5px 14px rgba(24,43,33,.055)!important;
+}
+body[data-villa-theme] .premium-stay-card .card-gallery{
+  position:relative;
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  height:clamp(220px,20vw,270px);
+  min-height:0;
+  overflow:hidden;
+  border-radius:0!important;
+  background:var(--villa-background,#edf1ed);
+}
+body[data-villa-theme] .premium-stay-card .card-gallery::after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:42% 0 0;
+  pointer-events:none;
+  background:linear-gradient(180deg,transparent 35%,rgba(10,22,16,.22) 100%);
+  opacity:.72;
+  transition:opacity .35s ease;
+}
+body[data-villa-theme] .premium-stay-card:hover .card-gallery::after{opacity:1}
+body[data-villa-theme] .premium-stay-card .card-gallery-image{
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:100%;
+  object-fit:cover;
+  object-position:center;
+  transform:scale(1.001);
+  transition:transform .75s cubic-bezier(.2,.7,.25,1),filter .45s ease;
+  will-change:transform;
+}
+body[data-villa-theme] .premium-stay-card:hover .card-gallery-image{transform:scale(1.055);filter:saturate(1.045)}
+body[data-villa-theme] .premium-stay-card .stay-content{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  gap:0!important;
+  padding:19px 20px 20px!important;
+  color:inherit;
+  text-decoration:none!important;
+}
+body[data-villa-theme] .premium-stay-card .stay-content h3{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  min-height:2.65em!important;
+  max-height:2.65em;
+  overflow:hidden!important;
+  margin:0 0 8px!important;
+  color:var(--villa-text,#20332c)!important;
+  font-family:var(--villa-font-heading,var(--villa-font-body,system-ui,sans-serif))!important;
+  font-size:17px!important;
+  font-weight:700!important;
+  line-height:1.32!important;
+  letter-spacing:-.025em!important;
+  text-wrap:pretty;
+  transition:color .25s ease;
+}
+body[data-villa-theme] .premium-stay-card:hover .stay-content h3{color:var(--villa-primary,#176b50)!important}
+body[data-villa-theme] .premium-stay-card .stay-content .meta{
+  display:block;
+  min-height:1.5em;
+  margin:0 0 11px!important;
+  overflow:hidden;
+  color:var(--villa-muted,#748078)!important;
+  font-size:12.5px!important;
+  line-height:1.5!important;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+body[data-villa-theme] .premium-stay-card .stay-content .rating-line{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  min-height:22px;
+  margin:0 0 13px!important;
+  color:var(--villa-muted,#748078)!important;
+  font-size:12px!important;
+  line-height:1.4!important;
+}
+body[data-villa-theme] .premium-stay-card .rating-line .rating-star{color:#d69a36!important;font-size:14px!important}
+body[data-villa-theme] .premium-stay-card .rating-line .rating-score{
+  padding:3px 7px;
+  border-radius:7px;
+  background:color-mix(in srgb,var(--villa-primary,#176b50) 9%,white)!important;
+  color:var(--villa-primary,#176b50)!important;
+  font-size:11px!important;
+  font-weight:750!important;
+}
+body[data-villa-theme] .premium-stay-card .stay-content .price{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:5px;
+  margin:auto 0 0!important;
+  padding:13px 0 0!important;
+  border-top:1px solid var(--villa-primary,#176b50);
+  color:var(--villa-muted,#748078)!important;
+  font-size:12px!important;
+  line-height:1.4!important;
+}
+body[data-villa-theme] .premium-stay-card .stay-content .price strong{
+  color:var(--villa-text,#20332c)!important;
+  font-family:var(--villa-font-heading,var(--villa-font-body,system-ui,sans-serif))!important;
+  font-size:19px!important;
+  font-weight:800!important;
+  letter-spacing:-.035em!important;
+}
+body[data-villa-theme] .premium-stay-card .stay-badge{
+  position:absolute;
+  z-index:3;
+  top:14px;left:14px;
+  display:inline-flex;
+  align-items:center;
+  min-height:29px;
+  padding:6px 11px!important;
+  border:1px solid rgba(255,255,255,.68);
+  border-radius:999px!important;
+  background:rgba(255,255,255,.94)!important;
+  color:#26372e!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.10)!important;
+  font-size:10px!important;
+  font-weight:750!important;
+  letter-spacing:.015em;
+  backdrop-filter:blur(12px);
+}
+body[data-villa-theme] .premium-stay-card .card-favorite-form{position:absolute;z-index:5;top:13px;right:13px;margin:0}
+body[data-villa-theme] .premium-stay-card .card-favorite{
+  display:grid;
+  place-items:center;
+  width:41px;height:41px;
+  border:1px solid rgba(255,255,255,.72)!important;
+  border-radius:50%!important;
+  background:rgba(255,255,255,.94)!important;
+  color:#26372e!important;
+  box-shadow:0 4px 15px rgba(0,0,0,.12)!important;
+  font-size:21px!important;
+  line-height:1!important;
+  backdrop-filter:blur(12px);
+  transition:transform .25s ease,background .25s ease,color .25s ease,box-shadow .25s ease!important;
+}
+body[data-villa-theme] .premium-stay-card .card-favorite:hover{transform:scale(1.09)!important;box-shadow:0 7px 18px rgba(0,0,0,.16)!important}
+body[data-villa-theme] .premium-stay-card .card-favorite.is-active{color:#d84c5b!important;background:#fff!important}
+body[data-villa-theme] .premium-stay-card .card-gallery-arrow{
+  position:absolute;z-index:4;top:50%;
+  display:grid;place-items:center;
+  width:38px;height:38px;
+  border:1px solid rgba(255,255,255,.75)!important;
+  border-radius:50%!important;
+  background:rgba(255,255,255,.92)!important;
+  color:#20332c!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.13)!important;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity .25s ease,transform .25s ease,background .25s ease!important;
+}
+body[data-villa-theme] .premium-stay-card .card-gallery-arrow.prev{left:13px;transform:translate(-5px,-50%)}
+body[data-villa-theme] .premium-stay-card .card-gallery-arrow.next{right:13px;transform:translate(5px,-50%)}
+body[data-villa-theme] .premium-stay-card:hover .card-gallery-arrow,
+body[data-villa-theme] .premium-stay-card .card-gallery-arrow:focus-visible{opacity:1}
+body[data-villa-theme] .premium-stay-card:hover .card-gallery-arrow.prev,
+body[data-villa-theme] .premium-stay-card .card-gallery-arrow.prev:focus-visible{transform:translate(0,-50%)}
+body[data-villa-theme] .premium-stay-card:hover .card-gallery-arrow.next,
+body[data-villa-theme] .premium-stay-card .card-gallery-arrow.next:focus-visible{transform:translate(0,-50%)}
+body[data-villa-theme] .premium-stay-card .card-gallery-count{
+  position:absolute;z-index:3;right:14px;bottom:13px;
+  padding:6px 10px!important;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:999px!important;
+  background:rgba(18,29,23,.58)!important;
+  color:#fff!important;
+  font-size:11px!important;
+  font-weight:650!important;
+  line-height:1!important;
+  backdrop-filter:blur(10px);
+}
+body[data-villa-theme] .premium-stay-card .card-gallery-data{display:none}
+body[data-villa-theme] .premium-stay-card:focus-within{outline:2px solid color-mix(in srgb,var(--villa-primary,#176b50) 55%,transparent);outline-offset:3px}
+@media(max-width:900px){
+  body[data-villa-theme] .premium-stay-card .card-gallery{height:225px}
+}
+@media(max-width:760px){
+  body[data-villa-theme] .premium-stay-card{border-radius:18px!important}
+  body[data-villa-theme] .premium-stay-card .card-gallery{height:205px}
+  body[data-villa-theme] .premium-stay-card .stay-content{padding:16px 16px 17px!important}
+  body[data-villa-theme] .premium-stay-card .stay-content h3{font-size:16px!important;min-height:2.65em!important}
+  body[data-villa-theme] .premium-stay-card .card-favorite{width:38px;height:38px}
+  body[data-villa-theme] .premium-stay-card .card-gallery-arrow{width:34px;height:34px;opacity:1}
+  body[data-villa-theme] .premium-stay-card .card-gallery-arrow.prev{transform:translate(0,-50%)}
+  body[data-villa-theme] .premium-stay-card .card-gallery-arrow.next{transform:translate(0,-50%)}
+}
+@media(max-width:420px){
+  body[data-villa-theme] .premium-stay-card .card-gallery{height:190px}
+  body[data-villa-theme] .premium-stay-card .stay-content{padding:15px 14px 16px!important}
+  body[data-villa-theme] .premium-stay-card .stay-content .price strong{font-size:18px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-villa-theme] .premium-stay-card,
+  body[data-villa-theme] .premium-stay-card *,
+  body[data-villa-theme] .premium-stay-card *::before,
+  body[data-villa-theme] .premium-stay-card *::after{transition:none!important;animation:none!important}
+}
+
+
+/* Villa card footer: price left, rating right; preserve typography colors and font family settings. */
+body[data-villa-theme] .premium-stay-card .card-bottom-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:14px 18px 0;padding-top:12px;
+  border-top:1px solid var(--villa-primary,#176b50);
+}
+body[data-villa-theme] .premium-stay-card .card-bottom-row .price{
+  display:flex;align-items:baseline;gap:5px;min-width:0;
+  margin:0!important;padding:0!important;border:0!important;
+  white-space:nowrap;
+}
+body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line{
+  display:flex;align-items:center;justify-content:flex-end;gap:4px;
+  min-width:0;margin:0!important;padding:0!important;
+  border:0!important;text-align:right;
+  font-size:.78em;line-height:1.25;
+}
+body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line>span{
+  font-size:inherit;line-height:inherit;
+}
+body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line .rating-score{
+  white-space:nowrap;
+}
+body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line>span:last-child{
+  overflow-wrap:anywhere;
+}
+@media(max-width:600px){
+  body[data-villa-theme] .premium-stay-card .card-bottom-row{
+    gap:7px;margin:12px 12px 0;padding-top:10px;
+  }
+  body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line{
+    font-size:.72em;gap:3px;
+  }
+}
+
+
+/* Villa card rating deliberately subdued: override legacy !important sizes. */
+body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line{
+  font-size:10px!important;
+  line-height:1.2!important;
+  font-weight:400!important;
+  color:var(--villa-muted,#89938d)!important;
+  opacity:.72;
+  gap:3px!important;
+}
+body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line>span{
+  font-size:10px!important;
+  line-height:1.2!important;
+  font-weight:400!important;
+}
+body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line .rating-star{
+  font-size:10px!important;
+  color:#b7a27d!important;
+}
+body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line .rating-score{
+  padding:0!important;
+  background:transparent!important;
+  color:var(--villa-muted,#89938d)!important;
+  font-size:10px!important;
+  font-weight:500!important;
+}
+@media(max-width:600px){
+  body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line,
+  body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line>span,
+  body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line .rating-score{
+    font-size:9px!important;
+  }
+  body[data-villa-theme] .premium-stay-card .card-bottom-row .rating-line .rating-star{
+    font-size:9px!important;
+  }
+}
+
+/* CSS-only animated mobile menu toggle and drawer positioning. */
+@media(max-width:760px){
+ body[data-villa-theme] .med-topbar{position:relative;z-index:1}
+ body[data-villa-theme] .theme-header{position:relative!important;z-index:10010!important;width:100%;height:auto!important;min-height:0!important;overflow:visible!important}
+ body[data-villa-theme] .theme-header-inner{
+  position:relative!important;display:flex!important;flex-flow:row nowrap!important;
+  align-items:center!important;justify-content:space-between!important;
+  width:calc(100% - 30px)!important;min-height:74px!important;height:auto!important;
+  margin:0 auto!important;gap:12px!important;box-sizing:border-box!important
+ }
+ body[data-villa-theme] .theme-brand{flex:0 1 auto!important;min-width:0!important;max-width:calc(100% - 60px)!important}
+ body[data-villa-theme] .theme-menu-toggle{
+  display:inline-flex!important;position:relative!important;inset:auto!important;
+  top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;order:2!important;flex:0 0 44px!important;
+  align-items:center!important;justify-content:center!important;
+  width:44px!important;height:44px!important;margin:0 0 0 auto!important;
+  padding:0!important;align-self:center!important;z-index:10030!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:transparent!important;appearance:none!important;
+  -webkit-appearance:none!important;cursor:pointer!important;outline-offset:4px
+ }
+ body[data-villa-theme] .theme-menu-toggle .menu-open-mark{
+  position:relative;display:block!important;width:28px;height:3.5px;margin:0;padding:0;
+  overflow:visible;background:#79c8eb!important;border:0;border-radius:999px;
+  color:transparent!important;font-size:0!important;line-height:0!important;
+  transition:background .18s ease
+ }
+ body[data-villa-theme] .theme-menu-toggle .menu-open-mark::before,
+ body[data-villa-theme] .theme-menu-toggle .menu-open-mark::after{
+  content:"";position:absolute;left:0;width:100%;height:100%;
+  background:#79c8eb;border-radius:999px;
+  transform-origin:center;transition:top .72s cubic-bezier(.22,1,.36,1),transform .72s cubic-bezier(.22,1,.36,1)
+ }
+ body[data-villa-theme] .theme-menu-toggle .menu-open-mark::before{top:-8px}
+ body[data-villa-theme] .theme-menu-toggle .menu-open-mark::after{top:8px}
+ body[data-villa-theme] .theme-menu-toggle .menu-close-mark{display:none!important}
+ body[data-villa-theme] .theme-menu-toggle[aria-expanded="true"] .menu-open-mark{background:transparent!important}
+ body[data-villa-theme] .theme-menu-toggle[aria-expanded="true"] .menu-open-mark::before{
+  top:0;animation:villa-burger-top-fold .76s cubic-bezier(.22,1,.36,1) both
+ }
+ body[data-villa-theme] .theme-menu-toggle[aria-expanded="true"] .menu-open-mark::after{
+  top:0;animation:villa-burger-bottom-fold .76s cubic-bezier(.22,1,.36,1) both
+ }
+ body[data-villa-theme] .theme-header .nav{
+  position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
+  width:min(84vw,360px)!important;height:100dvh!important;z-index:10020!important
+ }
+ body[data-villa-theme] .theme-header .nav a{
+  font-family:var(--villa-font-body,system-ui,sans-serif)!important;
+  font-size:var(--villa-body-size,16px)!important;
+  line-height:var(--villa-body-line-height,1.5)!important;
+  font-weight:var(--villa-body-weight,500)!important
+ }
+ body[data-villa-theme] .drawer-overlay{
+   display:block!important;position:fixed!important;inset:0!important;z-index:10000!important;
+   background:rgba(18,34,26,.58)!important;opacity:0!important;visibility:hidden!important;
+   pointer-events:none!important;transition:opacity .28s ease,visibility .28s ease!important
+  }
+  body[data-villa-theme] .drawer-overlay.is-open{
+   opacity:1!important;visibility:visible!important;pointer-events:auto!important
+  }
+}
+@keyframes villa-burger-top-fold{
+ 0%{transform:translate3d(0,0,0) rotate(0) scaleX(1)}
+ 45%{transform:translate3d(0,1px,0) rotate(24deg) scaleX(.94)}
+ 100%{transform:translate3d(0,0,0) rotate(45deg) scaleX(1)}
+}
+@keyframes villa-burger-bottom-fold{
+ 0%{transform:translate3d(0,0,0) rotate(0) scaleX(1)}
+ 45%{transform:translate3d(0,-1px,0) rotate(-24deg) scaleX(.94)}
+ 100%{transform:translate3d(0,0,0) rotate(-45deg) scaleX(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ body.villa-home-mediterranean .theme-menu-toggle .menu-open-mark,
+ body.villa-home-mediterranean .theme-menu-toggle .menu-open-mark::before,
+ body.villa-home-mediterranean .theme-menu-toggle .menu-open-mark::after{transition:none!important;animation:none!important}
+}
+
+/* Desktop social icons stay in the first topbar column; mobile uses the drawer copy. */
+
+
+/* Mobile hero: separate the search bar from the video and keep the copy balanced. */
+body.villa-home-mediterranean .hero{
+  position:relative!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+body.villa-home-mediterranean .hero-card{
+  min-height:620px!important;
+  padding:clamp(42px,5vw,68px) max(24px,calc((100vw - 1200px)/2))!important;
+}
+body.villa-home-mediterranean .hero-inner{
+  display:block!important;
+  width:min(1200px,100%)!important;
+  margin:0 auto!important;
+}
+body.villa-home-mediterranean .hero-copy{
+  width:58%!important;
+  max-width:700px!important;
+  padding:24px 0!important;
+}
+body.villa-home-mediterranean .hero-filter-panel{
+  position:absolute!important;
+  top:50%!important;
+  right:max(24px,calc((100vw - 1200px)/2))!important;
+  transform:translateY(-50%)!important;
+  width:min(390px,34vw)!important;
+  max-width:390px!important;
+  padding:20px!important;
+}
+@media(max-width:760px){
+  body.villa-home-mediterranean .hero-card{
+    min-height:0!important;
+    padding:34px 16px 28px!important;
+  }
+  body.villa-home-mediterranean .hero-inner{
+    display:block!important;
+    width:100%!important;
+  }
+  body.villa-home-mediterranean .hero-copy{
+    width:100%!important;
+    max-width:560px!important;
+    margin:0 auto!important;
+    padding:0!important;
+    text-align:center!important;
+  }
+  body.villa-home-mediterranean .hero-copy .eyebrow{
+    display:block!important;
+    margin:0 auto 9px!important;
+    font-size:10px!important;
+    line-height:1.35!important;
+    letter-spacing:1.5px!important;
+  }
+  body.villa-home-mediterranean .hero-copy h1{
+    max-width:100%!important;
+    margin:0 auto 11px!important;
+    font-size:clamp(23px,6.4vw,31px)!important;
+    line-height:1.16!important;
+    letter-spacing:-.7px!important;
+    text-wrap:balance!important;
+  }
+  body.villa-home-mediterranean .hero-copy p{
+    max-width:430px!important;
+    margin:0 auto!important;
+    font-size:clamp(12px,3.5vw,14px)!important;
+    line-height:1.45!important;
+    text-wrap:pretty!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel{
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+    width:100vw!important;
+    max-width:none!important;
+    margin:0 0 0 calc(50% - 50vw)!important;
+    padding:9px 10px!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:0 8px 22px rgba(20,40,30,.10)!important;
+    background:var(--villa-surface,#fff)!important;
+    backdrop-filter:none!important;
+    box-sizing:border-box!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .search-enhanced{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:0!important;
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .search-field{
+    grid-column:auto!important;
+    min-width:0!important;
+    min-height:57px!important;
+    padding:7px 6px!important;
+    gap:3px!important;
+    border:0!important;
+    border-right:1px solid var(--villa-primary,#176b50)!important;
+    border-bottom:1px solid var(--villa-primary,#176b50)!important;
+    background:transparent!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .destination-field,
+  body.villa-home-mediterranean .hero-filter-panel .guest-field{
+    grid-column:span 2!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .date-field + .date-field{
+    border-right:0!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .search-label{
+    font-size:10px!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .search-icon{
+    font-size:11px!important;
+    margin-right:2px!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .destination-field input,
+  body.villa-home-mediterranean .hero-filter-panel .date-display,
+  body.villa-home-mediterranean .hero-filter-panel .guest-trigger{
+    min-width:0!important;
+    max-width:100%!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+    font-size:11px!important;
+    line-height:1.3!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .destination-field input{
+    padding:2px 0!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .search-submit{
+    grid-column:span 2!important;
+    align-self:stretch!important;
+    width:calc(100% - 6px)!important;
+    min-width:0!important;
+    min-height:48px!important;
+    margin:5px 0 0 6px!important;
+    padding:8px 6px!important;
+    border-radius:9px!important;
+    font-size:12px!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .search-submit span{
+    font-size:13px!important;
+  }
+  body.villa-home-mediterranean .hero-filter-panel .guest-popover{
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+  }
+}
+@media(max-width:380px){
+  body.villa-home-mediterranean .hero-card{padding:29px 13px 24px!important}
+  body.villa-home-mediterranean .hero-copy h1{font-size:23px!important}
+  body.villa-home-mediterranean .hero-filter-panel{padding-left:7px!important;padding-right:7px!important}
+  body.villa-home-mediterranean .hero-filter-panel .search-field{padding-left:4px!important;padding-right:4px!important}
+}
+
+
+/* Mobile-only search strip: independent of the desktop hero search panel. */
+.mobile-hero-search{display:none}
+@media(max-width:760px){
+  body.villa-home-mediterranean .hero-filter-panel{display:none!important}
+  body.villa-home-mediterranean .mobile-hero-search{
+    display:block!important;
+    position:relative!important;
+    z-index:3!important;
+    width:100vw!important;
+    max-width:none!important;
+    margin:0 0 0 calc(50% - 50vw)!important;
+    padding:10px 12px!important;
+    box-sizing:border-box!important;
+    background:var(--villa-surface,#fff)!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:0 7px 20px rgba(20,40,30,.09)!important;
+  }
+  body.villa-home-mediterranean .mobile-hero-search-form{
+    display:grid!important;
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    gap:7px!important;
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+  body.villa-home-mediterranean .mobile-hero-search-form label{
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    min-width:0!important;
+    gap:3px!important;
+    margin:0!important;
+    padding:6px 7px!important;
+    border:1px solid var(--villa-primary,#176b50)!important;
+    border-radius:8px!important;
+    background:var(--villa-background,#f7f8f6)!important;
+    box-sizing:border-box!important;
+  }
+  body.villa-home-mediterranean .mobile-hero-search-form .mobile-search-destination,
+  body.villa-home-mediterranean .mobile-hero-search-form label:nth-child(2){
+    grid-column:span 3!important;
+  }
+  body.villa-home-mediterranean .mobile-hero-search-form label:nth-child(3),
+  body.villa-home-mediterranean .mobile-hero-search-form label:nth-child(4),
+  body.villa-home-mediterranean .mobile-hero-search-form button{
+    grid-column:span 2!important;
+  }
+  body.villa-home-mediterranean .mobile-hero-search-form label>span{
+    font-size:9px!important;
+    line-height:1.2!important;
+    font-weight:700!important;
+    color:var(--villa-muted,var(--villa-text))!important;
+  }
+  body.villa-home-mediterranean .mobile-hero-search-form input,
+  body.villa-home-mediterranean .mobile-hero-search-form select{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    height:25px!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    outline:0!important;
+    background:transparent!important;
+    color:var(--villa-text)!important;
+    font:inherit!important;
+    font-size:10px!important;
+    line-height:1.2!important;
+    box-shadow:none!important;
+  }
+  body.villa-home-mediterranean .mobile-hero-search-form input[type="date"]{
+    font-size:9px!important;
+    min-height:25px!important;
+  }
+  body.villa-home-mediterranean .mobile-hero-search-form button{
+    grid-column:span 2!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:6px!important;
+    min-width:0!important;
+    min-height:39px!important;
+    margin:0!important;
+    padding:7px 12px!important;
+    border:0!important;
+    border-radius:8px!important;
+    background:var(--villa-primary,#176b50)!important;
+    color:#fff!important;
+    font-size:12px!important;
+    font-weight:700!important;
+    box-shadow:none!important;
+  }
+  body.villa-home-mediterranean .mobile-hero-search-form button span{font-size:17px!important;line-height:1!important}
+}
+@media(max-width:380px){
+  body.villa-home-mediterranean .mobile-hero-search{padding:8px 8px!important}
+  body.villa-home-mediterranean .mobile-hero-search-form{gap:5px!important}
+  body.villa-home-mediterranean .mobile-hero-search-form label{padding:5px!important}
+  body.villa-home-mediterranean .mobile-hero-search-form input,
+  body.villa-home-mediterranean .mobile-hero-search-form select{font-size:9px!important}
+}
+
+/* Homepage family banner: full-width photo with a contained editorial text layer. */
+body.villa-home-mediterranean .med-family-banner{
+  display:flex;align-items:center;width:100vw;height:280px;min-height:280px;
+  margin:0 calc(50% - 50vw)!important;padding:0!important;box-sizing:border-box;
+  overflow:hidden;position:relative;background:#dce9e8;
+}
+body.villa-home-mediterranean .med-family-banner:after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(12,30,24,.72) 0%,rgba(12,30,24,.43) 54%,rgba(12,30,24,.06) 100%);
+}
+body.villa-home-mediterranean .med-family-banner-image{
+  position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;
+  object-fit:cover;object-position:center;
+}
+body.villa-home-mediterranean .med-family-banner-inner{
+  position:relative;z-index:2;width:min(1200px,calc(100% - 40px));max-width:1200px;
+  margin:0 auto;padding:28px 0;color:var(--family-banner-text-color,#fff);
+}
+body.villa-home-mediterranean .med-family-banner-inner :is(.med-family-banner-eyebrow,.med-family-banner-title,.med-family-banner-description){
+  display:block!important;width:fit-content;max-width:100%;color:var(--family-banner-text-color,#fff)!important;
+  -webkit-text-fill-color:var(--family-banner-text-color,#fff)!important;text-decoration:none!important;
+}
+body.villa-home-mediterranean .med-family-banner-eyebrow{
+  margin:0 0 12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+}
+body.villa-home-mediterranean .med-family-banner-title{
+  max-width:760px;margin:0 0 12px;font-weight:700;letter-spacing:-.035em;
+}
+body.villa-home-mediterranean .med-family-banner-description{
+  max-width:680px;margin:0;font-weight:400;
+}
+@media(max-width:600px){
+  body.villa-home-mediterranean .med-family-banner{height:auto;min-height:240px;}
+  body.villa-home-mediterranean .med-family-banner-inner{width:calc(100% - 32px);padding:28px 0;}
+  /* Mobile typography: keep desktop/admin sizes intact while fitting narrow screens. */
+  body.villa-home-mediterranean .med-family-banner-eyebrow{
+    font-size:clamp(10px,2.8vw,12px)!important;line-height:1.25!important;
+    letter-spacing:.1em!important;margin-bottom:8px!important;
+  }
+  body.villa-home-mediterranean .med-family-banner-title{
+    font-size:clamp(22px,6vw,30px)!important;line-height:1.16!important;
+    letter-spacing:-.025em!important;margin-bottom:9px!important;
+  }
+  body.villa-home-mediterranean .med-family-banner-description{
+    font-size:clamp(12px,3.6vw,15px)!important;line-height:1.45!important;
+  }
+}
+
+/* One shared header and mobile drawer for every public/account page. */
+body[data-villa-theme] .med-topbar{position:relative;z-index:10011;background:#304b37;color:#fff}
+body[data-villa-theme] .med-topbar>.wrap{width:min(1320px,calc(100% - 44px));min-height:34px;margin:0 auto;display:flex;justify-content:flex-end;align-items:center;gap:22px}
+body[data-villa-theme] .med-topbar a{color:#fff;text-decoration:none;font-size:12px;font-weight:650}
+body[data-villa-theme] .theme-header{position:relative;z-index:10010;background:#fffaf0;border-bottom:1px solid #e7ddc9;box-shadow:0 5px 22px #645b4510}
+body[data-villa-theme] .theme-header-inner{width:min(1320px,calc(100% - 44px));min-height:88px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
+body[data-villa-theme] .theme-brand{display:flex;align-items:center;min-width:190px;text-decoration:none}
+body[data-villa-theme] .theme-brand-name{font-weight:800;color:var(--villa-text,#294536)}
+body[data-villa-theme] .theme-menu-toggle{display:none}
+@media(max-width:760px){
+ body[data-villa-theme] .med-topbar>.wrap{width:calc(100% - 30px);min-height:32px}
+ body[data-villa-theme] .theme-header{position:relative!important;z-index:10010!important}
+ body[data-villa-theme] .theme-header-inner{width:calc(100% - 30px)!important;min-height:74px!important}
+ body[data-villa-theme] .theme-menu-toggle{display:inline-flex!important}
+ body[data-villa-theme] .theme-header .nav{
+  position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
+  width:min(84vw,360px)!important;height:100dvh!important;max-height:100dvh!important;
+  padding:90px 22px 30px!important;overflow-y:auto!important;z-index:10020!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;gap:7px!important;background:#fffaf0!important;
+  box-shadow:-15px 0 45px #0002!important;transform:translateX(110%)!important;
+  visibility:hidden!important;transition:transform .32s cubic-bezier(.22,1,.36,1),visibility .32s!important
+ }
+ body[data-villa-theme] .theme-header .nav.is-open{transform:translateX(0)!important;visibility:visible!important}
+ body[data-villa-theme] .theme-header .nav a{display:flex!important;justify-content:flex-start!important;padding:15px!important;border-radius:12px!important;background:#f4eee1!important;white-space:normal!important}
+ body[data-villa-theme] .drawer-overlay{display:block!important}
+ body[data-villa-theme] .drawer-overlay.is-open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+ body[data-villa-theme].menu-open{overflow:hidden!important}
+}
+
+@media(min-width:761px){
+ body[data-villa-theme] .theme-header .nav{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;flex-wrap:wrap!important}
+ body[data-villa-theme] .theme-header .nav a{display:inline-flex;align-items:center}
+}
+
+/* Shared header: identical structure and dimensions to the homepage header. */
+body[data-villa-theme] .site-header{
+  height:78px!important;min-height:78px!important;display:flex!important;align-items:center!important;
+  border-bottom:1px solid var(--villa-primary,#176b50)!important;background:var(--villa-primary,#176b50)!important;
+  position:relative!important;z-index:10010!important;padding:0!important
+}
+body[data-villa-theme] .site-header .head{
+  width:min(1200px,calc(100% - 48px))!important;max-width:1200px!important;
+  height:100%!important;margin:0 auto!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:20px!important
+}
+body[data-villa-theme] .site-header .brand{
+  display:inline-flex!important;align-items:center!important;min-width:0!important;max-width:260px!important;
+  line-height:var(--villa-body-line-height)!important;text-decoration:none!important;
+  font-size:var(--villa-body-size)!important;font-weight:var(--villa-body-weight)!important
+}
+body[data-villa-theme] .site-header .brand img{
+  display:block!important;width:auto!important;height:auto!important;max-width:220px!important;
+  max-height:54px!important;object-fit:contain!important
+}
+body[data-villa-theme] .site-header .mobile-menu-toggle{
+  display:none;border:1px solid var(--villa-primary,#176b50);background:#fff;border-radius:12px;
+  width:44px;height:44px;font-size:var(--villa-body-size);color:var(--villa-text);cursor:pointer
+}
+body[data-villa-theme] .site-header .nav{
+  display:flex;align-items:center;gap:24px;font-size:var(--villa-body-size);
+  font-weight:var(--villa-body-weight);position:static;transform:none;visibility:visible
+}
+body[data-villa-theme] .drawer-overlay{display:none}
+@media(max-width:760px){
+ body[data-villa-theme] .site-header{height:68px!important;min-height:68px!important}
+ body[data-villa-theme] .site-header .head{width:calc(100% - 28px)!important;min-height:68px!important}
+ body[data-villa-theme] .site-header .brand{max-width:190px!important}
+ body[data-villa-theme] .site-header .brand img{max-width:160px!important;max-height:43px!important}
+ body[data-villa-theme] .site-header .mobile-menu-toggle{
+  display:inline-flex!important;position:relative!important;z-index:10030!important;flex:0 0 44px!important;
+  align-items:center!important;justify-content:center!important;margin:0 0 0 auto!important
+ }
+ body[data-villa-theme] .site-header .nav{
+  position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
+  width:min(86vw,360px)!important;height:100dvh!important;z-index:10020!important;
+  padding:85px 24px 25px!important;background:#fff!important;display:flex!important;
+  flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+  gap:0!important;overflow-y:auto!important;transform:translateX(105%)!important;visibility:hidden!important;
+  transition:transform .32s cubic-bezier(.22,1,.36,1),visibility .32s!important;
+  box-shadow:-15px 0 40px #102d2520!important
+ }
+ body[data-villa-theme] .site-header .nav.is-open{transform:translateX(0)!important;visibility:visible!important}
+ body[data-villa-theme] .site-header .nav a{display:flex!important;padding:16px 4px!important;border-bottom:1px solid var(--villa-primary,#176b50)!important}
+ body[data-villa-theme] .site-header .nav a,
+ body[data-villa-theme] .site-header .nav .nav-submenu-toggle,
+ body[data-villa-theme] .site-header .nav .nav-entry-top>a{color:var(--villa-primary,#176b50)!important}
+ body[data-villa-theme] .drawer-overlay{
+  display:block!important;position:fixed!important;inset:0!important;z-index:10000!important;
+  background:#10251f80!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transition:opacity .25s ease,visibility .25s ease!important
+ }
+ body[data-villa-theme] .drawer-overlay.is-open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+ body[data-villa-theme].menu-open{overflow:hidden!important}
+}
+
+@media(max-width:760px){
+ body[data-villa-theme] .site-header .theme-menu-toggle{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:transparent!important;padding:0!important;
+  -webkit-appearance:none!important;appearance:none!important
+ }
+}
+
+
+/* Default theme scope correction: this file belongs to the default theme. */
+body[data-villa-theme]{
+  font-family:var(--villa-font-body,system-ui,sans-serif);
+  color:var(--villa-text,#26352d);
+}
+body[data-villa-theme] :is(p,li,span,small,strong,em,label,button,input,select,textarea){
+  font-family:inherit;
+}
+body[data-villa-theme] a{
+  color:var(--villa-primary,#315a43);
+  text-decoration:none;
+  transition:color .18s ease,background-color .18s ease;
+}
+body[data-villa-theme] a:hover,
+body[data-villa-theme] a:focus-visible{
+  color:var(--villa-primary,#315a43);
+}
+body[data-villa-theme] .villa-social-bar{
+  color:var(--villa-text,#26352d);
+  font-family:var(--villa-font-body,system-ui,sans-serif);
+}
+body[data-villa-theme] .villa-social-link{
+  color:var(--villa-primary,#315a43);
+  flex:0 0 auto;
+}
+body[data-villa-theme] .villa-social-link svg{
+  display:block;
+  width:var(--social-icon-size,20px);
+  height:var(--social-icon-size,20px);
+}
+body[data-villa-theme] .site-header,
+body[data-villa-theme] header{
+  color:var(--villa-text,#26352d);
+}
+body[data-villa-theme] .site-header a,
+body[data-villa-theme] header a{
+  color:inherit;
+}
+
+
+/* Social links are icon-only; labels remain available to assistive technology via aria-label/title. */
+body[data-villa-theme] .villa-social-left{grid-column:1;display:flex!important;align-items:center;justify-content:flex-start;gap:9px;min-width:0}
+body[data-villa-theme] .villa-social-left .villa-social-link,
+body[data-villa-theme] .villa-social-drawer .villa-social-link{
+ display:inline-flex!important;flex:0 0 36px!important;align-items:center!important;justify-content:center!important;
+ width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;
+ margin:0!important;padding:0!important;box-sizing:border-box!important;border-radius:50%!important;
+ background:var(--villa-surface,#fff)!important;border:1px solid var(--villa-primary,#176b50)!important;
+ color:var(--villa-primary,#315a43)!important;text-decoration:none!important;line-height:1!important;
+}
+body[data-villa-theme] .villa-social-link span{display:none!important}
+body[data-villa-theme] .villa-social-left .villa-social-link svg,
+body[data-villa-theme] .villa-social-drawer .villa-social-link svg{
+ display:block!important;width:var(--social-icon-size,20px)!important;height:var(--social-icon-size,20px)!important;
+ max-width:22px!important;max-height:22px!important;flex:0 0 auto!important;
+}
+body[data-villa-theme] .villa-social-left .villa-social-link:hover,
+body[data-villa-theme] .villa-social-drawer .villa-social-link:hover{
+ background:var(--villa-primary,#315a43)!important;border-color:var(--villa-primary,#315a43)!important;color:#fff!important;
+}
+body[data-villa-theme] .villa-social-drawer{display:none!important}
+@media(max-width:760px){
+ body[data-villa-theme] .villa-social-left{display:none!important}
+ body[data-villa-theme] .villa-social-drawer{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;
+  margin:22px 0 8px!important;padding:18px 4px 4px!important;
+  border-top:1px solid var(--villa-primary,#176b50)!important;
+ }
+}
+
+/* Desktop navigation stays visible while scrolling; the info strip scrolls away. */
+@media (min-width:761px){
+  body[data-villa-theme] .med-topbar{
+    position:relative!important;
+    top:auto!important;
+  }
+  body[data-villa-theme] .site-header{
+    position:sticky!important;
+    top:0!important;
+    z-index:10010!important;
+    border-top:1px solid var(--villa-primary,#315a43)!important;
+    box-sizing:border-box!important;
+  }
+}
+
+/* Mobile top strip: keep call centre as a single prominent row; move address and TÜRSAB into the drawer. */
+@media(max-width:760px){
+  body[data-villa-theme] .villa-social-inner{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto!important;
+    min-height:58px!important;
+    padding:10px 16px!important;
+    gap:0!important;
+  }
+  body[data-villa-theme] .villa-social-bar .villa-social-left,
+  body[data-villa-theme] .villa-social-bar .villa-social-address,
+  body[data-villa-theme] .villa-social-bar .villa-social-license{display:none!important}
+  body[data-villa-theme] .villa-social-bar .villa-social-call-center{
+    grid-column:1!important;grid-row:1!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;gap:3px!important;text-align:center!important;
+    width:100%!important;min-width:0!important;margin:0!important;
+    font-size:clamp(16px,4.2vw,19px)!important;line-height:1.35!important;
+  }
+  body[data-villa-theme] .villa-social-bar .villa-social-call-label{
+    display:block!important;font-size:13px!important;line-height:1.25!important;font-weight:700!important;
+  }
+  body[data-villa-theme] .villa-social-bar .villa-social-call-center a{
+    display:block!important;font-size:clamp(17px,4.5vw,20px)!important;
+    line-height:1.3!important;font-weight:800!important;white-space:normal!important;
+  }
+  body[data-villa-theme] .villa-social-drawer .villa-social-address,
+  body[data-villa-theme] .villa-social-drawer .villa-social-license{
+    display:block!important;grid-column:auto!important;grid-row:auto!important;
+    flex:1 1 100%!important;width:100%!important;min-width:0!important;
+    margin:4px 0 0!important;padding:12px 4px 0!important;
+    border-top:1px solid var(--villa-primary,#176b50)!important;
+    text-align:left!important;justify-content:flex-start!important;
+    overflow-wrap:anywhere!important;font-size:14px!important;line-height:1.5!important;
+  }
+  body[data-villa-theme] .villa-social-drawer .villa-social-license{display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+}
+
+/* Keep the shared logo/navigation bar sticky on every device, including the mobile burger layout. */
+@media(max-width:760px){
+  body[data-villa-theme] .site-header{
+    position:sticky!important;
+    top:0!important;
+    z-index:10010!important;
+    border-top:1px solid var(--villa-primary,#315a43)!important;
+    box-sizing:border-box!important;
+  }
+}
+
+
+/* Stable, viewport-fixed back-to-top control; its position does not track page scroll. */
+body[data-villa-theme] .villa-back-to-top{
+  position:fixed!important;right:clamp(18px,3vw,34px)!important;top:auto!important;bottom:28px!important;
+  z-index:10050!important;width:62px!important;height:62px!important;
+  display:grid!important;place-items:center!important;overflow:hidden!important;
+  border:1px solid rgba(255,255,255,.72)!important;border-radius:50%!important;
+  color:#fff!important;background:linear-gradient(145deg,var(--villa-primary,#176b50),color-mix(in srgb,var(--villa-primary,#176b50) 68%,#071d16))!important;
+  box-shadow:0 12px 34px rgba(5,28,20,.28),inset 0 1px 0 rgba(255,255,255,.32)!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:scale(.82)!important;
+  transition:opacity .24s ease,visibility .24s ease,transform .24s ease,box-shadow .3s ease,background .3s ease!important;
+  cursor:pointer!important;isolation:isolate!important;backdrop-filter:blur(12px);
+  -webkit-tap-highlight-color:transparent;
+}
+body[data-villa-theme] .villa-back-to-top.is-visible{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:scale(1)!important;
+}
+body[data-villa-theme] .villa-back-to-top svg{position:relative;z-index:2;transition:transform .35s cubic-bezier(.2,.8,.2,1)!important}
+body[data-villa-theme] .villa-back-to-top:hover{
+  box-shadow:0 18px 44px rgba(5,28,20,.38),0 0 0 7px color-mix(in srgb,var(--villa-primary,#176b50) 16%,transparent),inset 0 1px 0 rgba(255,255,255,.4)!important;
+}
+body[data-villa-theme] .villa-back-to-top:hover svg{transform:translateY(-4px)!important}
+body[data-villa-theme] .villa-back-to-top__orbit{
+  position:absolute;inset:5px;border:1px solid rgba(255,255,255,.35);border-radius:50%;
+  transform:scale(.82);transition:transform .45s ease,border-color .45s ease;z-index:1;
+}
+body[data-villa-theme] .villa-back-to-top:hover .villa-back-to-top__orbit{transform:scale(1) rotate(35deg);border-color:rgba(255,255,255,.8)}
+body[data-villa-theme] .villa-back-to-top__shine{
+  position:absolute;inset:-55% auto -55% -45%;width:35%;z-index:1;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);
+  transform:translateX(-220%) rotate(24deg);transition:transform .75s ease;pointer-events:none;
+}
+body[data-villa-theme] .villa-back-to-top:hover .villa-back-to-top__shine{transform:translateX(650%) rotate(24deg)}
+body[data-villa-theme] .villa-back-to-top.is-returning svg{animation:villa-back-top-pulse .65s ease-in-out infinite alternate}
+@keyframes villa-back-top-pulse{from{transform:translateY(1px)}to{transform:translateY(-4px)}}
+@media(max-width:760px){
+  body[data-villa-theme] .villa-back-to-top{width:54px!important;height:54px!important;right:16px!important;bottom:20px!important;top:auto!important}
+}
+@media(max-width:760px){
+  body[data-villa-theme] .villa-back-to-top{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-villa-theme] .villa-back-to-top,body[data-villa-theme] .villa-back-to-top *{transition:none!important;animation:none!important}
+}
+
+
+
+/* Homepage: keep the destinations/content area flush with the footer. */
+body.villa-home-mediterranean .site-footer{margin-top:0!important}
+
+/* Shared site footer */
+.site-footer{background:#20352e;color:#fff;padding:36px 0;margin-top:55px}
+.site-footer p{line-height:1.65}
+.site-footer .footer-inner{width:min(1180px,calc(100% - 36px));margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:26px;align-items:start}
+.site-footer .footer-copy{min-width:0}
+.site-footer .footer-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 16px;font-size:13px}
+.site-footer .footer-links a{color:inherit;overflow-wrap:anywhere}
+@media(max-width:600px){.site-footer .footer-inner{grid-template-columns:1fr;gap:16px}.site-footer .footer-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Footer widget layout: four equal columns above, 7/12 + 5/12 below. */
+body[data-villa-theme] .site-footer{
+  box-sizing:border-box;
+  margin-top:var(--footer-margin-top,55px);
+  padding:var(--footer-padding-top,42px) 0 var(--footer-padding-bottom,42px);
+  background:var(--footer-bg,#20352e)!important;
+  color:var(--footer-text,#ffffff)!important;
+}
+body[data-villa-theme] .site-footer .footer-inner{
+  width:min(var(--footer-content-width,1180px),calc(100% - 36px));
+  max-width:var(--footer-content-width,1180px);
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:28px;
+}
+body[data-villa-theme] .site-footer .footer-row{display:grid;min-width:0;gap:24px}
+body[data-villa-theme] .site-footer .footer-row-primary{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-villa-theme] .site-footer .footer-row-secondary{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+body[data-villa-theme] .site-footer .footer-widget{min-width:0}
+body[data-villa-theme] .site-footer .footer-widget-6{min-width:0}
+body[data-villa-theme] .site-footer .footer-payment-logos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:14px;width:100%;max-width:100%}
+body[data-villa-theme] .site-footer .footer-payment-logo{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px}
+body[data-villa-theme] .site-footer .footer-payment-logo img{display:block;width:100%;max-width:142px;height:42px;object-fit:contain;object-position:center}
+@media(max-width:600px){body[data-villa-theme] .site-footer .footer-payment-logos{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}body[data-villa-theme] .site-footer .footer-payment-logo img{max-width:112px;height:36px}}
+@media(max-width:900px){
+ body[data-villa-theme] .site-footer .footer-row-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ body[data-villa-theme] .site-footer .footer-inner{
+  width:calc(100% - 32px);
+  max-width:none;
+  gap:18px;
+ }
+ body[data-villa-theme] .site-footer .footer-row{
+  width:100%;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+ }
+ body[data-villa-theme] .site-footer .footer-row-primary,
+ body[data-villa-theme] .site-footer .footer-row-secondary{
+  grid-template-columns:minmax(0,1fr);
+ }
+ body[data-villa-theme] .site-footer .footer-widget{
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
+  text-align:center;
+ }
+ body[data-villa-theme] .site-footer .footer-widget > *{
+  max-width:100%;
+  margin-left:auto;
+  margin-right:auto;
+  text-align:center;
+ }
+ body[data-villa-theme] .site-footer .footer-about{
+  width:100%;
+  text-align:center;
+ }
+ body[data-villa-theme] .site-footer .footer-about-logo{
+  margin-left:auto!important;
+  margin-right:auto!important;
+  object-position:center!important;
+ }
+ body[data-villa-theme] .site-footer .footer-about-description,
+ body[data-villa-theme] .site-footer .footer-copyright-content{
+  text-align:center!important;
+ }
+ body[data-villa-theme] .site-footer .footer-payment-logos{
+  width:100%;
+  max-width:100%;
+  justify-content:center;
+ }
+}
+
+/* Remove unwanted decorative borders from public search, mobile drawer and villa cards. */
+body[data-villa-theme] .hero-filter-panel,
+body[data-villa-theme] .search-enhanced,
+body[data-villa-theme] .mobile-hero-search,
+body[data-villa-theme] .filter-panel{
+  border:0!important;
+}
+body[data-villa-theme] .hero-filter-panel .search-field,
+body[data-villa-theme] .search-enhanced .search-field,
+body[data-villa-theme] .mobile-hero-search-form label,
+body[data-villa-theme] .filter-panel .field input:not([type="hidden"]),
+body[data-villa-theme] .filter-panel .field select{
+  border:0!important;
+  box-shadow:none!important;
+}
+@media(max-width:760px){
+  body[data-villa-theme] .site-header .nav a,
+  body[data-villa-theme] .theme-header .nav a,
+  body[data-villa-theme] .site-header .nav .nav-entry-top>a,
+  body[data-villa-theme] .theme-header .nav .nav-entry-top>a{
+    border:0!important;
+  }
+}
+body[data-villa-theme] .med-property-card,
+body[data-villa-theme] .villa-card,
+body[data-villa-theme] .property-card,
+body[data-villa-theme] .listing-card,
+body[data-villa-theme] .stay{
+  border:0!important;
+}
+body[data-villa-theme] .med-property-card:focus,
+body[data-villa-theme] .villa-card:focus,
+body[data-villa-theme] .property-card:focus,
+body[data-villa-theme] .listing-card:focus,
+body[data-villa-theme] .stay:focus,
+body[data-villa-theme] .med-property-card:focus-visible,
+body[data-villa-theme] .villa-card:focus-visible,
+body[data-villa-theme] .property-card:focus-visible,
+body[data-villa-theme] .listing-card:focus-visible,
+body[data-villa-theme] .stay:focus-visible,
+body[data-villa-theme] .med-property-card button:focus,
+body[data-villa-theme] .villa-card button:focus,
+body[data-villa-theme] .property-card button:focus,
+body[data-villa-theme] .listing-card button:focus,
+body[data-villa-theme] .stay button:focus{
+  outline:0!important;
+  box-shadow:none!important;
+}
+body[data-villa-theme] .med-property-card button:focus,
+body[data-villa-theme] .villa-card button:focus,
+body[data-villa-theme] .property-card button:focus,
+body[data-villa-theme] .listing-card button:focus,
+body[data-villa-theme] .stay button:focus{
+  border-color:transparent!important;
+}
+
+/* Smooth clean header: keep only a barely visible divider under the top info strip. */
+body[data-villa-theme] .med-topbar{
+  border:0!important;
+  border-bottom:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:none!important;
+}
+body[data-villa-theme] .theme-header,
+body[data-villa-theme] .site-header{
+  border:0!important;
+  box-shadow:0 4px 14px rgba(24,36,29,.14)!important;
+}
+body[data-villa-theme] .site-header .mobile-menu-toggle,
+body[data-villa-theme] .site-header .theme-menu-toggle,
+body[data-villa-theme] .theme-header .theme-menu-toggle{
+  border:0!important;
+  box-shadow:none!important;
+}
+body[data-villa-theme] .site-header .nav a,
+body[data-villa-theme] .theme-header .nav a,
+body[data-villa-theme] .site-header .nav .nav-entry-top>a,
+body[data-villa-theme] .theme-header .nav .nav-entry-top>a{
+  border:0!important;
+  box-shadow:none!important;
+}
+@media(min-width:761px){
+  body[data-villa-theme] .site-header,
+  body[data-villa-theme] .theme-header{
+    border-top:0!important;
+    border-bottom:0!important;
+  }
+}
+@media(max-width:760px){
+  body[data-villa-theme] .site-header,
+  body[data-villa-theme] .theme-header{
+    border-top:0!important;
+    border-bottom:0!important;
+  }
+}
+
+/* The gallery arrow can retain keyboard focus; do not outline the whole stay card. */
+body[data-villa-theme] .premium-stay-card:focus-within{
+  outline:0!important;
+  outline-offset:0!important;
+  box-shadow:none!important;
+}
+
+
+/* Mobile sticky override removed: retain the theme's original header positioning. */
+
+
+
+
+
+/* Fast, fluid snake-turn burger morph: the center stroke fades while the outer strokes curl into an X. */
+@media(max-width:760px){
+  body[data-villa-theme] .site-header .theme-menu-toggle .menu-open-mark{
+    transition:background .12s linear!important;
+  }
+  body[data-villa-theme] .site-header .theme-menu-toggle .menu-open-mark::before,
+  body[data-villa-theme] .site-header .theme-menu-toggle .menu-open-mark::after{
+    will-change:transform,top;
+    transition:top .42s cubic-bezier(.2,.8,.2,1),transform .42s cubic-bezier(.2,.8,.2,1)!important;
+  }
+  body[data-villa-theme] .site-header .theme-menu-toggle[aria-expanded="true"] .menu-open-mark{
+    background:transparent!important;
+  }
+  body[data-villa-theme] .site-header .theme-menu-toggle[aria-expanded="true"] .menu-open-mark::before{
+    top:0!important;
+    animation:villa-snake-turn-top .48s cubic-bezier(.2,.78,.22,1) both!important;
+  }
+  body[data-villa-theme] .site-header .theme-menu-toggle[aria-expanded="true"] .menu-open-mark::after{
+    top:0!important;
+    animation:villa-snake-turn-bottom .48s cubic-bezier(.2,.78,.22,1) both!important;
+  }
+}
+@keyframes villa-snake-turn-top{
+  0%{transform:translate(0,0) rotate(0deg) scaleX(1)}
+  22%{transform:translate(5px,-3px) rotate(35deg) scaleX(.82)}
+  46%{transform:translate(7px,2px) rotate(112deg) scaleX(.72)}
+  70%{transform:translate(2px,2px) rotate(205deg) scaleX(.88)}
+  100%{transform:translate(0,0) rotate(45deg) scaleX(1)}
+}
+@keyframes villa-snake-turn-bottom{
+  0%{transform:translate(0,0) rotate(0deg) scaleX(1)}
+  22%{transform:translate(-5px,3px) rotate(-35deg) scaleX(.82)}
+  46%{transform:translate(-7px,-2px) rotate(-112deg) scaleX(.72)}
+  70%{transform:translate(-2px,-2px) rotate(-205deg) scaleX(.88)}
+  100%{transform:translate(0,0) rotate(-45deg) scaleX(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-villa-theme] .site-header .theme-menu-toggle .menu-open-mark,
+  body[data-villa-theme] .site-header .theme-menu-toggle .menu-open-mark::before,
+  body[data-villa-theme] .site-header .theme-menu-toggle .menu-open-mark::after{
+    transition:none!important;animation:none!important;
+  }
+}
+
+/* Header: subtle separation from the page content. */
+body[data-villa-theme] .theme-header,
+body[data-villa-theme] .site-header{
+  box-shadow:0 4px 14px rgba(24,36,29,.14)!important;
+}
+
+
+/* Centered logo strip above the main navigation header. */
+body[data-villa-theme] .site-logo-topbar{
+  width:100%;min-height:88px;padding:12px 20px;display:flex;align-items:center;justify-content:center;
+  background:var(--villa-surface,#fff);position:relative;z-index:10011;
+  border-bottom:1px solid rgba(24,36,29,.06);
+}
+body[data-villa-theme] .site-logo-topbar__brand{display:inline-flex;align-items:center;justify-content:center;max-width:min(320px,80vw);text-decoration:none}
+body[data-villa-theme] .site-logo-topbar__brand img{display:block;width:auto;height:auto;max-width:100%;max-height:64px;object-fit:contain}
+body[data-villa-theme] .site-header .head{justify-content:flex-end!important}
+body[data-villa-theme] .site-header .nav{margin-left:auto!important}
+@media(max-width:760px){
+  body[data-villa-theme] .site-logo-topbar{min-height:76px;padding:10px 16px}
+  body[data-villa-theme] .site-logo-topbar__brand{max-width:min(240px,78vw)}
+  body[data-villa-theme] .site-logo-topbar__brand img{max-height:54px}
+  body[data-villa-theme] .site-header .head{justify-content:space-between!important}
+}
+
+
+/* On mobile, remove the separate logo strip and place the logo opposite the menu button. */
+@media(max-width:760px){
+  body[data-villa-theme] .site-logo-topbar{display:none!important}
+  body[data-villa-theme] .site-header .head{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    flex-direction:row!important;gap:12px!important;
+  }
+  body[data-villa-theme] .site-header-mobile-brand{
+    order:1!important;display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+    flex:0 1 auto!important;min-width:0!important;max-width:calc(100% - 60px)!important;margin-right:auto!important;
+    text-decoration:none!important;
+  }
+  body[data-villa-theme] .site-header .mobile-menu-toggle{
+    order:2!important;flex:0 0 44px!important;margin:0 0 0 auto!important;
+  }
+  body[data-villa-theme] .site-header-mobile-brand img{
+    display:block!important;width:auto!important;height:auto!important;max-width:100%!important;
+    max-height:48px!important;object-fit:contain!important;
+  }
+  body[data-villa-theme] .site-header .nav{order:3!important}
+}
+@media(min-width:761px){
+  body[data-villa-theme] .site-header-mobile-brand{display:none!important}
+}
+
+
+/* Desktop: align the primary navigation to the left edge of the header container. */
+@media(min-width:761px){
+  body[data-villa-theme] .site-header .head{
+    justify-content:flex-start!important;
+  }
+  body[data-villa-theme] .site-header .nav{
+    margin-left:0!important;
+    margin-right:auto!important;
+    justify-content:flex-start!important;
+  }
+}
+
+
+/* Desktop header account action: keep it at the far right, separate from navigation. */
+@media(min-width:761px){
+  body[data-villa-theme] .site-header .head{justify-content:flex-start!important;gap:24px!important}
+  body[data-villa-theme] .site-header .nav{margin-left:0!important;margin-right:0!important;justify-content:flex-start!important;flex:0 1 auto!important}
+  body[data-villa-theme] .site-header-auth{display:flex!important;align-items:center!important;margin-left:auto!important;flex:0 0 auto!important}
+  body[data-villa-theme] .site-header-logout-form{display:block!important;margin:0!important}
+  body[data-villa-theme] .site-header-auth-link{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+    min-width:44px!important;min-height:44px!important;padding:9px 12px!important;
+    border:1px solid var(--villa-primary,#176b50)!important;border-radius:999px!important;
+    background:var(--villa-surface,#fff)!important;color:var(--villa-text,#20332c)!important;
+    text-decoration:none!important;font:inherit!important;font-weight:650!important;cursor:pointer!important;
+  }
+  body[data-villa-theme] .site-header-auth-link svg{display:block!important;width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+  body[data-villa-theme] .site-header-auth-link:hover{background:var(--villa-primary,#176b50)!important;color:#fff!important}
+}
+@media(max-width:760px){
+  body[data-villa-theme] .site-header-auth{display:none!important}
+}
+
+
+/* Desktop header uses the site's primary brand color with white navigation and account icon. */
+@media(min-width:761px){
+  body[data-villa-theme] .site-header{
+    background:var(--villa-primary,#176b50)!important;
+    color:#fff!important;
+  }
+  body[data-villa-theme] .site-header .nav a,
+  body[data-villa-theme] .site-header .nav .nav-entry-top>a,
+  body[data-villa-theme] .site-header .nav-submenu-toggle{
+    color:#fff!important;
+  }
+  body[data-villa-theme] .site-header .nav a:hover,
+  body[data-villa-theme] .site-header .nav a[aria-current="page"]{
+    background:rgba(255,255,255,.14)!important;
+    color:#fff!important;
+  }
+  body[data-villa-theme] .site-header-auth-link{
+    color:#fff!important;
+    background:transparent!important;
+    border-color:rgba(255,255,255,.7)!important;
+  }
+  body[data-villa-theme] .site-header-auth-link svg{
+    color:#fff!important;
+    stroke:#fff!important;
+  }
+  body[data-villa-theme] .site-header-auth-link:hover{
+    background:rgba(255,255,255,.16)!important;
+    color:#fff!important;
+  }
+}
+
+
+/* Desktop only: align the standalone site logo with the main header container. */
+@media (min-width:761px) {
+  body[data-villa-theme] .site-logo-topbar {
+    justify-content:flex-start!important;
+    padding-left:max(24px,calc((100% - 1200px)/2))!important;
+    padding-right:24px!important;
+  }
+  body[data-villa-theme] .site-logo-topbar__brand {
+    width:100%!important;
+    max-width:1200px!important;
+    margin:0!important;
+    justify-content:flex-start!important;
+  }
+}
+
+ 
+/* Desktop logo bar social links: show only profiles configured in Admin > Üst Bilgi Ayarları. */
+@media (min-width:761px) {
+  body[data-villa-theme] .site-logo-topbar {
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:24px!important;
+    padding-right:max(24px,calc((100% - 1200px)/2))!important;
+  }
+  body[data-villa-theme] .site-logo-topbar__brand {
+    width:auto!important;
+    max-width:min(1200px,calc(100% - 220px))!important;
+    flex:0 1 auto!important;
+    margin:0!important;
+  }
+  body[data-villa-theme] .site-logo-topbar__social {
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:12px!important;
+    flex:0 0 auto!important;
+    margin-left:auto!important;
+  }
+  body[data-villa-theme] .site-logo-topbar__social-link {
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:36px!important;
+    height:36px!important;
+    border-radius:50%!important;
+    color:var(--villa-primary,#176b50)!important;
+    background:transparent!important;
+    text-decoration:none!important;
+    transition:color .18s ease,background .18s ease,transform .18s ease!important;
+  }
+  body[data-villa-theme] .site-logo-topbar__social-link svg {
+    display:block!important;
+    width:var(--social-icon-size,20px)!important;
+    height:var(--social-icon-size,20px)!important;
+  }
+  body[data-villa-theme] .site-logo-topbar__social-link:hover {
+    color:#fff!important;
+    background:var(--villa-primary,#176b50)!important;
+    transform:translateY(-1px)!important;
+  }
+}
+@media (max-width:760px) {
+  body[data-villa-theme] .site-logo-topbar__social {display:none!important}
+}
+
+
+/* Compact social icons on desktop logo bar and at the bottom of the mobile navigation drawer. */
+@media (min-width:761px) {
+  body[data-villa-theme] .site-logo-topbar__social {gap:7px!important}
+}
+@media (max-width:760px) {
+  body[data-villa-theme] .site-header .nav .site-drawer-social {
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    flex-wrap:wrap!important;
+    gap:8px!important;
+    margin-top:auto!important;
+    padding:22px 0 8px!important;
+    border-top:1px solid rgba(23,107,80,.14)!important;
+  }
+  body[data-villa-theme] .site-header .nav .site-drawer-social a.site-logo-topbar__social-link {
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:36px!important;
+    height:36px!important;
+    min-width:36px!important;
+    padding:0!important;
+    margin:0!important;
+    border:0!important;
+    border-radius:50%!important;
+    background:#f3f6f2!important;
+    color:var(--villa-primary,#176b50)!important;
+    text-decoration:none!important;
+  }
+  body[data-villa-theme] .site-header .nav .site-drawer-social a.site-logo-topbar__social-link svg {
+    display:block!important;
+    width:var(--social-icon-size,20px)!important;
+    height:var(--social-icon-size,20px)!important;
+  }
+  body[data-villa-theme] .site-header .nav .site-drawer-social a.site-logo-topbar__social-link:hover {
+    background:var(--villa-primary,#176b50)!important;
+    color:#fff!important;
+  }
+}
+@media (min-width:761px) {
+  body[data-villa-theme] .site-drawer-social {display:none!important}
+}
+
+
+/* Social icons: use the former hover appearance as the default and vice versa. */
+@media (min-width:761px) {
+  body[data-villa-theme] .site-logo-topbar__social-link {
+    color:#fff!important;
+    background:var(--villa-primary,#176b50)!important;
+  }
+  body[data-villa-theme] .site-logo-topbar__social-link:hover {
+    color:var(--villa-primary,#176b50)!important;
+    background:transparent!important;
+    transform:none!important;
+  }
+}
+@media (max-width:760px) {
+  body[data-villa-theme] .site-header .nav .site-drawer-social a.site-logo-topbar__social-link {
+    background:var(--villa-primary,#176b50)!important;
+    color:#fff!important;
+  }
+  body[data-villa-theme] .site-header .nav .site-drawer-social a.site-logo-topbar__social-link:hover {
+    background:transparent!important;
+    color:var(--villa-primary,#176b50)!important;
+  }
+}
+
+
+/* Social icons: former hover appearance is now the default, and vice versa. */
+@media (min-width:761px) {
+  body[data-villa-theme] .site-logo-topbar__social-link {
+    color:#fff!important;
+    background:var(--villa-primary,#176b50)!important;
+  }
+  body[data-villa-theme] .site-logo-topbar__social-link:hover {
+    color:var(--villa-primary,#176b50)!important;
+    background:transparent!important;
+    transform:none!important;
+  }
+}
+@media (max-width:760px) {
+  body[data-villa-theme] .site-header .nav .site-drawer-social a.site-logo-topbar__social-link {
+    background:var(--villa-primary,#176b50)!important;
+    color:#fff!important;
+  }
+  body[data-villa-theme] .site-header .nav .site-drawer-social a.site-logo-topbar__social-link:hover {
+    background:transparent!important;
+    color:var(--villa-primary,#176b50)!important;
+  }
+}
+
+
+/* Header action icons: keep a clear, consistent visual gap between Explore and Account. */
+@media(min-width:761px){
+  body[data-villa-theme] .site-header .site-header-auth{
+    gap:14px!important;
+  }
+  body[data-villa-theme] .site-header .site-header-auth-link{
+    flex:0 0 44px!important;
+    width:44px!important;
+    min-width:44px!important;
+    height:44px!important;
+    min-height:44px!important;
+    padding:0!important;
+  }
+}
+
+
+/* Header social icon colors are controlled only by Header Settings, never by the theme palette. */
+body[data-villa-theme] .site-logo-topbar__social-link,
+body[data-villa-theme] .site-header .nav .site-drawer-social a.site-logo-topbar__social-link{
+  color:var(--social-icon-color,#fff)!important;
+  background:var(--social-icon-background,#176b50)!important;
+  border-color:var(--social-icon-background,#176b50)!important;
+}
+body[data-villa-theme] .site-logo-topbar__social-link:hover,
+body[data-villa-theme] .site-header .nav .site-drawer-social a.site-logo-topbar__social-link:hover{
+  color:var(--social-icon-color,#fff)!important;
+  background:var(--social-icon-background,#176b50)!important;
+  border-color:var(--social-icon-background,#176b50)!important;
+  transform:translateY(-1px)!important;
+}
+
+
+/* Keep villa-card action controls visible on every device and account state. */
+body[data-villa-theme] .premium-stay-card .card-gallery{position:relative;isolation:isolate}
+body[data-villa-theme] .premium-stay-card .card-gallery>.card-favorite{position:absolute;top:12px;right:12px;z-index:6;display:grid;place-items:center;width:39px;height:39px;padding:0;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:#fff;color:#263a30;font-size:25px;line-height:1;box-shadow:0 3px 14px rgba(0,0,0,.18);cursor:pointer;opacity:1;visibility:visible}
+body[data-villa-theme] .premium-stay-card .card-gallery>.card-favorite:hover{transform:scale(1.08)}
+body[data-villa-theme] .premium-stay-card .card-gallery>.card-compare-button{position:absolute;right:12px;bottom:12px;z-index:6;display:grid;place-items:center;width:39px;height:39px;padding:0;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:#fff;color:#263a30;font-size:21px;line-height:1;box-shadow:0 3px 14px rgba(0,0,0,.18);cursor:pointer;opacity:1;visibility:visible}
+@media(max-width:760px){body[data-villa-theme] .premium-stay-card .card-gallery>.card-favorite,body[data-villa-theme] .premium-stay-card .card-gallery>.card-compare-button{width:38px;height:38px;opacity:1;visibility:visible}}
+
+
+/* Align favorite and compare actions together at the top-right of each villa image. */
+body[data-villa-theme] .premium-stay-card .card-gallery>.card-action-buttons{
+  position:absolute;
+  top:12px;
+  right:12px;
+  z-index:7;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+body[data-villa-theme] .premium-stay-card .card-action-buttons .card-favorite-form{
+  position:static;
+  z-index:auto;
+  margin:0;
+}
+body[data-villa-theme] .premium-stay-card .card-action-buttons .card-favorite,
+body[data-villa-theme] .premium-stay-card .card-action-buttons .card-compare-button{
+  position:static;
+  inset:auto;
+  display:grid;
+  place-items:center;
+  width:39px;
+  height:39px;
+  margin:0;
+  padding:0;
+  border:1px solid rgba(255,255,255,.85);
+  border-radius:50%;
+  background:#fff;
+  color:#263a30;
+  font-size:22px;
+  line-height:1;
+  box-shadow:0 3px 14px rgba(0,0,0,.18);
+  cursor:pointer;
+  opacity:1;
+  visibility:visible;
+}
+body[data-villa-theme] .premium-stay-card .card-action-buttons .card-favorite.is-active{color:#d84c5b}
+body[data-villa-theme] .premium-stay-card .card-action-buttons .card-compare-button[aria-pressed="true"]{background:var(--villa-primary,#176b50);color:#fff}
+@media(max-width:760px){
+  body[data-villa-theme] .premium-stay-card .card-action-buttons{top:10px;right:10px;gap:7px}
+  body[data-villa-theme] .premium-stay-card .card-action-buttons .card-favorite,
+  body[data-villa-theme] .premium-stay-card .card-action-buttons .card-compare-button{width:38px;height:38px}
+}
