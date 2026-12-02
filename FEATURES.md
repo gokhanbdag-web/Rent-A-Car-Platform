@@ -18,3 +18,7 @@ Delivery address autocomplete is exposed exclusively in the reservation form, no
 - Use Haversine straight-line radius (not diameter or driving distance); boundary inclusive. Revalidate server-side before reservation creation, using trusted address coordinates and current settings; do not trust client distance. Missing coordinates must not silently bypass a finite radius.
 - No standalone branch/location module or geographic vehicle search. Business address autocomplete is an explicit exception to reservation-only autocomplete.
 - For multi-vendor mode, per-company versus global delivery origin remains to be confirmed. Test boundary, unlimited, missing coordinates and tampered requests. Implementation pending.
+
+## Rental core implementation
+- Implemented, not yet CI verified: standalone Haversine delivery radius validation and rental period overlap / 24-hour billing calculation.
+- Pending: database, settings, trusted geocoding, booking integration, fleet locking, UI and removal of villa modules. No production readiness claim.
