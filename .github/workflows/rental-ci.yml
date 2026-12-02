@@ -11,3 +11,25 @@ jobs:
         run: find app routes themes views install tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Rental core tests
         run: php tests/rental-core.php
+  database:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test-only
+          MYSQL_DATABASE: rental_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fleet migration smoke
+        env:
+          MYSQL_PWD: test-only
+        run: |
+          mysql -h127.0.0.1 -uroot rental_test < database/schema.sql
+          mysql -h127.0.0.1 -uroot rental_test < database/migrations/002_marketplace.sql
+          mysql -h127.0.0.1 -uroot rental_test < database/migrations/067_rental_fleet.sql
+          mysql -h127.0.0.1 -uroot rental_test < database/migrations/067_rental_fleet.sql
+          mysql -h127.0.0.1 -uroot rental_test < tests/fleet-schema.sql
