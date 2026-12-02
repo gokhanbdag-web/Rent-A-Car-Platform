@@ -36,3 +36,25 @@ All items below are planned or inherited pending rental-specific verification, n
 ## Scope exclusion: external calendar synchronization
 - External iCal import/export, feed URLs, scheduled synchronization, external calendar settings, logs and related UI are excluded from Rent a Car. Remove inherited implementation and obsolete schema dependencies after checking shared references; do not modify Villa repository.
 - Preserve internal fleet availability calendar, booking overlap prevention, maintenance blocks and pickup/return scheduling. No external calendar integration planned. Code cleanup pending.
+
+## Commercial 1.0 release gates (ordered)
+1. Baseline and isolation: CI, remove villa branding/demo/location/iCal code and obsolete dependencies; preserve internal availability.
+2. Fleet: model catalog, plate units, ownership, CRUD, equipment groups/40+ seeds, color/luggage, media compression/gallery, ordering, status.
+3. Booking: time windows, transactional allocation locks, hold expiry, maintenance blocks, manual booking, extension, cancellation, staged checkout.
+4. Delivery: OSM business and reservation addresses, trusted coordinates, radius/unlimited, hours and holiday exceptions; no branches or geographic search.
+5. Pricing: daily/weekly/monthly, seasonal/weekend, limits, mileage, tax, discounts, immutable quote, optional delivery fees.
+6. Rules/extras: global and vehicle rules, driver age/license, extra driver/seat, protection, deposit and cancellation terms.
+7. Payments: transfer/reference, PayTR/iyzico, refunds, reconciliation, pay on delivery, deposit/preauthorization subject to provider support.
+8. Operations: handover/return, odometer/fuel, damage photos, late/overage fees, tolls/fines, service/inspection/insurance reminders, contracts/PDF, vehicle profit. KABIS readiness subject to official access.
+9. Customer: auth/reset/profile, booking history/details/extension/cancel, secure guest lookup, payments, documents, favorites/reviews/messages.
+10. Admin/vendor: dashboards, permissions, approvals, commissions/payouts, finance, audit, reports/CSV.
+11. Notifications: SMTP, Netgsm, in-app, Telegram, WhatsApp, event toggles, test send, retries and secret protection.
+12. Frontend: responsive premium home/list/detail/checkout/account/vendor, non-geographic filters, themes/header/footer/navigation/typography.
+13. CMS/SEO/GEO: visual editor, blog, metadata, canonical, structured data, sitemap/robots/hreflang, consent-aware optional Analytics and AdSense.
+14. Localization: EN source/default, TR/DE/FR/AR/RU, RTL, complete UI/content/messages, extensible languages.
+15. Installer/demo/update: requirements, single/multi modes, clean/car demo, safe demo, migrations, signed update integrity and rollback design.
+16. Security/performance/privacy: auth isolation, CSRF/XSS/SQLi, uploads, session/rate limits, webhooks, retention/deletion, accessibility, backup/restore.
+17. Commercial package: ZIP, licenses/assets, install/update/admin/vendor manuals, hosting matrix, screenshots, accurate sales inventory, support policy, version/changelog.
+18. Release acceptance: fresh install and upgrade, both modes, concurrency, delivery, payments/refunds, operations, six languages/RTL, browser/mobile, security, demo isolation, packaging, no obsolete villa features. No release until evidence recorded. Live deployment requires separate approval.
+
+Status: PR #1 core and PR #2 additive fleet schema merged with PHP/MySQL CI; no full application acceptance yet. Each subsequent PR updates FEATURES.md and records tests. Open decisions: per-company delivery origin, delivery fees, billing policy, payment provider preauthorization, official KABIS access, licensing/update distribution.

@@ -41,4 +41,6 @@ All items below are planned or inherited pending rental-specific verification, n
 - Preserve internal fleet availability calendar, booking overlap prevention, maintenance blocks and pickup/return scheduling. No external calendar integration planned. Code cleanup pending.
 
 ## Fleet schema
-- Implemented: vehicle model catalog, plate-level fleet units and rental allocations. MySQL 8 smoke passed on prior PR head; revalidation required after merge conflict resolution. Booking integration and locking pending.
+- Implemented: vehicle model catalog, plate-level fleet units and rental allocations. MySQL 8 smoke and PHP core checks passed on resolved PR #2 head; merged. Booking integration and locking pending.
+
+Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial scope remains planned until implemented and verified.
