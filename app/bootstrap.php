@@ -141,7 +141,7 @@ if (is_dir($sessionStorage) && is_writable($sessionStorage)) {
 // session for them: this avoids waiting on an unrelated page request's session lock.
 if (!$isThemeAssetRequest && session_status() !== PHP_SESSION_ACTIVE) {
     ini_set('session.use_strict_mode', '1');
-    session_name('villa_platform_session');
+    session_name('rentacar_platform_session');
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => app_base_path() . '/',
