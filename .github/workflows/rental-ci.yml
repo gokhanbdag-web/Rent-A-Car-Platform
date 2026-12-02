@@ -1,0 +1,13 @@
+name: Rental CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP lint
+        run: find app routes themes views install tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Rental core tests
+        run: php tests/rental-core.php
