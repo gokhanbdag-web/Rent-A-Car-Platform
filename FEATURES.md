@@ -25,3 +25,5 @@ Delivery address autocomplete is exposed exclusively in the reservation form, no
 
 ## Fleet schema
 - Implemented, pending integration and database verification: vehicle model catalog, plate-level fleet units, rental allocation time windows and indexes. No branch or geographic vehicle fields. Legacy booking linkage is transitional; transaction locking and application integration remain pending.
+
+- Added MySQL 8 fleet migration smoke CI, including repeat application and multiple plates per model; results pending.
