@@ -52,3 +52,5 @@ Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial 
 - External calendar services, templates and obsolete dedicated tests removed; migration 068 drops integration metadata while preserving availability records. Full dependency and installation verification pending.
 
 - Migration 068 regression test added to MySQL CI: legacy linked and manual availability preserved, all four integration tables removed, migration rerun safe. CI verification pending.
+
+- Stage 1 partial: retired standalone admin geographic location CRUD/import and bulk property geocoding endpoints; retained shared address lookup and legacy schema until dependent vehicle catalog conversion. Remaining menu, demo, branding and public geographic filters pending.

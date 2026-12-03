@@ -371,97 +371,8 @@ $router->get('/locations/search', static function (): void {
     $s=Database::connection()->prepare($sql);$s->execute([$needle]);
     echo json_encode($s->fetchAll(),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
 });
-$router->get('/admin/locations', static function (): void {
-    Auth::requireRole(['super_admin','admin']);$pdo=Database::connection();
-    $locations=$pdo->query("SELECT l.*,p.name AS parent_name FROM locations l LEFT JOIN locations p ON p.id=l.parent_id ORDER BY FIELD(l.location_type,'country','city','district','neighborhood'),p.name,l.sort_order,l.name")->fetchAll();
-    $parents=$pdo->query("SELECT c.id,c.location_type,CONCAT(COALESCE(p.name,''),CASE WHEN p.name IS NULL THEN '' ELSE ' / ' END,c.name) AS full_name FROM locations c LEFT JOIN locations p ON p.id=c.parent_id WHERE c.is_active=1 ORDER BY FIELD(c.location_type,'country','city','district'),p.name,c.name")->fetchAll();
-    ThemeManager::renderTemplate('templates/pages/admin/locations.php', get_defined_vars());
-});
 
-$router->get('/admin/locations/template', static function (): void {
-    Auth::requireRole(['super_admin','admin']);
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="lokasyon-sablonu.csv"');
-    echo "\xEF\xBB\xBF";
-    $out=fopen('php://output','wb');
-    fputcsv($out,['country','city','district','neighborhood'],';');
-    fputcsv($out,['Türkiye','Antalya','Kaş','Kalkan'],';');
-    fputcsv($out,['Türkiye','Muğla','Fethiye','Ölüdeniz'],';');
-    fclose($out);
-    exit;
-});
-$router->post('/admin/locations/import', static function (): void {
-    Auth::requireRole(['super_admin','admin']);verify_csrf();
-    $file=$_FILES['locations_csv']??null;
-    if(!is_array($file)||($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK){http_response_code(422);exit(villa_ui('CSV dosyası yüklenemedi. Dosyayı seçip tekrar deneyin.'));}
-    if(($file['size']??0)<1||$file['size']>5*1024*1024){http_response_code(422);exit(villa_ui('CSV dosyası boş veya 5 MB sınırından büyük.'));}
-    $handle=fopen((string)$file['tmp_name'],'rb');
-    if(!$handle){http_response_code(422);exit(villa_ui('CSV dosyası okunamadı.'));}
-    $first=(string)fgets($handle);rewind($handle);
-    $counts=['inserted'=>0,'existing'=>0,'errors'=>0,'rows'=>0];$errorRows=[];
-    $delimiter=';';
-    $candidates=[';',',',"\t"];
-    $best=-1;
-    foreach($candidates as $candidate){$n=count(str_getcsv($first,$candidate,'"','\\'));if($n>$best){$best=$n;$delimiter=$candidate;}}
-    $header=fgetcsv($handle,0,$delimiter,'"','\\');
-    if(!is_array($header)){fclose($handle);http_response_code(422);exit(villa_ui('CSV başlık satırı okunamadı.'));}
-    $header[0]=preg_replace('/^\xEF\xBB\xBF/','',(string)$header[0]);
-    $aliases=['country'=>['country','ulke','ülke'],'city'=>['city','sehir','şehir','il'],'district'=>['district','ilce','ilçe'],'neighborhood'=>['neighborhood','semt','mahalle','semt_mahalle']];
-    $columns=[];
-    foreach($header as $index=>$name){$key=mb_strtolower(trim((string)$name));foreach($aliases as $field=>$names){if(in_array($key,$names,true))$columns[$field]=$index;}}
-    if(!isset($columns['country'])){fclose($handle);http_response_code(422);exit(villa_ui('CSV başlığında country (ülke) sütunu bulunamadı. Şablonu indirip kullanabilirsiniz.'));}
-    $pdo=Database::connection();
-    $find=$pdo->prepare('SELECT id FROM locations WHERE parent_id <=> ? AND location_type=? AND name=? LIMIT 1');
-    $insert=$pdo->prepare('INSERT INTO locations(parent_id,location_type,name,sort_order,is_active) VALUES(?,?,?,10,1)');
-    $rowInserted=0;$rowExisting=0;
-    $resolve=static function(string $name,string $type,?int $parent) use($find,$insert,&$rowInserted,&$rowExisting): int {
-        $name=trim($name);if($name==='')return 0;
-        $find->execute([$parent,$type,$name]);$id=(int)($find->fetchColumn()?:0);
-        if($id){$rowExisting++;return $id;}
-        $insert->execute([$parent,$type,$name]);$rowInserted++;return (int)Database::connection()->lastInsertId();
-    };
-    $line=1;
-    while(($row=fgetcsv($handle,0,$delimiter,'"','\\'))!==false){
-        $line++;if($row===[null]||$row===[])continue;
-        $values=[];foreach(['country','city','district','neighborhood'] as $field){$idx=$columns[$field]??null;$values[$field]=$idx!==null?trim((string)($row[$idx]??'')):'';}
-        if($values['country']===''&&$values['city']===''&&$values['district']===''&&$values['neighborhood']==='')continue;
-        if($counts['rows']>=20000){$counts['errors']++;$errorRows[]=['line'=>$line,'message'=>villa_ui('20.000 satır sınırına ulaşıldı.')];break;}
-        $counts['rows']++;
-        $rowInserted=0;$rowExisting=0;
-        try{
-            if($values['country']==='')throw new InvalidArgumentException('Ülke alanı boş.');
-            if($values['district']!==''&&$values['city']==='')throw new InvalidArgumentException('İlçe için şehir bilgisi zorunlu.');
-            if($values['neighborhood']!==''&&$values['district']==='')throw new InvalidArgumentException('Semt/mahalle için ilçe bilgisi zorunlu.');
-            if(mb_strlen($values['country'])>190||mb_strlen($values['city'])>190||mb_strlen($values['district'])>190||mb_strlen($values['neighborhood'])>190)throw new InvalidArgumentException('Konum adı 190 karakteri aşamaz.');
-            $pdo->beginTransaction();
-            $countryId=$resolve($values['country'],'country',null);
-            if($values['city']!==''){$cityId=$resolve($values['city'],'city',$countryId);
-                if($values['district']!==''){$districtId=$resolve($values['district'],'district',$cityId);
-                    if($values['neighborhood']!=='')$resolve($values['neighborhood'],'neighborhood',$districtId);
-                }
-            }
-            $pdo->commit();
-            $counts['inserted']+=$rowInserted;$counts['existing']+=$rowExisting;
-        }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();$counts['errors']++;if(count($errorRows)<100)$errorRows[]=['line'=>$line,'message'=>villa_ui($e->getMessage())];}
-    }
-    fclose($handle);
-    $locations=$pdo->query("SELECT l.*,p.name AS parent_name FROM locations l LEFT JOIN locations p ON p.id=l.parent_id ORDER BY FIELD(l.location_type,'country','city','district','neighborhood'),p.name,l.sort_order,l.name")->fetchAll();
-    $parents=$pdo->query("SELECT c.id,c.location_type,CONCAT(COALESCE(p.name,''),CASE WHEN p.name IS NULL THEN '' ELSE ' / ' END,c.name) AS full_name FROM locations c LEFT JOIN locations p ON p.id=c.parent_id WHERE c.is_active=1 ORDER BY FIELD(c.location_type,'country','city','district'),p.name,c.name")->fetchAll();
-    $importReport=['counts'=>$counts,'errors'=>$errorRows];
-    ThemeManager::renderTemplate('templates/pages/admin/locations.php', get_defined_vars());
-});
 
-$router->post('/admin/locations/save', static function (): void {
-    Auth::requireRole(['super_admin','admin']);verify_csrf();$pdo=Database::connection();$type=(string)($_POST['location_type']??'');$name=trim((string)($_POST['name']??''));$parent=(int)($_POST['parent_id']??0);
-    $allowed=['country'=>null,'city'=>'country','district'=>'city','neighborhood'=>'district'];
-    if(!array_key_exists($type,$allowed)||$name===''||mb_strlen($name)>190){http_response_code(422);exit(villa_ui('Konum türünü ve adını kontrol edin.'));}
-    if($type==='country')$parent=null;else{$s=$pdo->prepare('SELECT id FROM locations WHERE id=? AND location_type=? AND is_active=1');$s->execute([$parent,$allowed[$type]]);if(!$s->fetchColumn()){http_response_code(422);exit(villa_ui('Seçilen üst konum geçersiz.'));}}
-    try{$s=$pdo->prepare('INSERT INTO locations(parent_id,location_type,name,sort_order,is_active) VALUES(?,?,?,?,1)');$s->execute([$parent,$type,$name,(int)($_POST['sort_order']??10)]);}catch(PDOException $e){http_response_code(409);exit(villa_ui('Bu üst konum altında aynı isimde kayıt zaten var.'));}
-    redirect('/admin/locations');
-});
-$router->post('/admin/locations/toggle', static function (): void {
-    Auth::requireRole(['super_admin','admin']);verify_csrf();$s=Database::connection()->prepare('UPDATE locations SET is_active=1-is_active WHERE id=?');$s->execute([(int)($_POST['id']??0)]);redirect('/admin/locations');
-});
 
 function villa_selected_homepage(PDO $pdo): ?array
 {
@@ -2330,7 +2241,7 @@ $router->get('/admin/properties/new', static function (): void {
     ThemeManager::renderTemplate('templates/pages/admin/property-form.php', get_defined_vars());
 });
 
-require_once __DIR__ . '/admin-property-location-routes.php';
+
 
 $router->get('/admin/properties/{id}', static function (array $params): void {
     Auth::requireRole(['super_admin', 'admin']);
