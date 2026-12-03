@@ -2222,45 +2222,6 @@ $router->post('/admin/properties/booking-time-options/save', static function():v
     redirect('/admin/properties/'.$pid.'/booking-time-options');
 });
 
-$router->get('/admin/properties/{id}/calendar-sync', static function (array $params): void {
-    Auth::requireRole(['super_admin','admin']);$pdo=Database::connection();
-    $propertyStmt=$pdo->prepare('SELECT id,title FROM properties WHERE id=? LIMIT 1');$propertyStmt->execute([(int)$params['id']]);$property=$propertyStmt->fetch(PDO::FETCH_ASSOC);
-    if(!$property){http_response_code(404);return;}
-    $feedStmt=$pdo->prepare('SELECT id,label,direction,last_sync_status,last_sync_message,last_synced_at FROM property_calendar_feeds WHERE property_id=? ORDER BY direction,id DESC');$feedStmt->execute([(int)$property['id']]);$feeds=$feedStmt->fetchAll(PDO::FETCH_ASSOC);
-    $syncLogsByFeed=[];$feedIds=array_map('intval',array_column($feeds,'id'));if($feedIds){$marks=implode(',',array_fill(0,count($feedIds),'?'));$logStmt=$pdo->prepare("SELECT * FROM calendar_sync_logs WHERE feed_id IN ($marks) ORDER BY id DESC LIMIT 60");$logStmt->execute($feedIds);foreach($logStmt->fetchAll(PDO::FETCH_ASSOC) as $log)$syncLogsByFeed[(int)$log['feed_id']][]=$log;}
-    $syncLogsByFeed=[];$feedIds=array_map('intval',array_column($feeds,'id'));if($feedIds){$marks=implode(',',array_fill(0,count($feedIds),'?'));$logStmt=$pdo->prepare("SELECT * FROM calendar_sync_logs WHERE feed_id IN ($marks) ORDER BY id DESC LIMIT 60");$logStmt->execute($feedIds);foreach($logStmt->fetchAll(PDO::FETCH_ASSOC) as $log)$syncLogsByFeed[(int)$log['feed_id']][]=$log;}
-    $calendarMessage=(string)($_SESSION['villa_admin_calendar_property_message']??'');$calendarMessageType=(string)($_SESSION['villa_admin_calendar_property_message_type']??'success');$newExportUrl=(string)($_SESSION['villa_admin_calendar_property_export_url']??'');
-    unset($_SESSION['villa_admin_calendar_property_message'],$_SESSION['villa_admin_calendar_property_message_type'],$_SESSION['villa_admin_calendar_property_export_url']);
-    ThemeManager::renderTemplate('templates/pages/admin/property-calendar-sync.php',get_defined_vars());
-});
-$router->post('/admin/properties/calendar-feed/add', static function (): void {
-    Auth::requireRole(['super_admin','admin']);verify_csrf();$pdo=Database::connection();$pid=(int)($_POST['property_id']??0);
-    $exists=$pdo->prepare('SELECT id FROM properties WHERE id=? LIMIT 1');$exists->execute([$pid]);if(!$exists->fetchColumn()){http_response_code(404);return;}
-    try{\App\Core\CalendarSyncService::createImportFeed($pdo,$pid,(string)($_POST['label']??''),(string)($_POST['url']??''));$_SESSION['villa_admin_calendar_property_message']='Harici takvim kaynağı eklendi.';$_SESSION['villa_admin_calendar_property_message_type']='success';}
-    catch(Throwable $e){$_SESSION['villa_admin_calendar_property_message']=$e->getMessage();$_SESSION['villa_admin_calendar_property_message_type']='error';}
-    redirect('/admin/properties/'.$pid.'/calendar-sync');
-});
-$router->post('/admin/properties/calendar-feed/export', static function (): void {
-    Auth::requireRole(['super_admin','admin']);verify_csrf();$pdo=Database::connection();$pid=(int)($_POST['property_id']??0);
-    $exists=$pdo->prepare('SELECT title FROM properties WHERE id=? LIMIT 1');$exists->execute([$pid]);$title=(string)($exists->fetchColumn()?:'');if($title===''){http_response_code(404);return;}
-    try{$created=\App\Core\CalendarSyncService::createExportFeed($pdo,$pid,$title.' takvimi');$_SESSION['villa_admin_calendar_property_export_url']=app_url('/calendar/export/'.$created['token']);$_SESSION['villa_admin_calendar_property_message']='Dışa aktarma bağlantısı oluşturuldu. Güvenli yerde saklayın.';$_SESSION['villa_admin_calendar_property_message_type']='success';}
-    catch(Throwable $e){$_SESSION['villa_admin_calendar_property_message']=$e->getMessage();$_SESSION['villa_admin_calendar_property_message_type']='error';}
-    redirect('/admin/properties/'.$pid.'/calendar-sync');
-});
-$router->post('/admin/properties/calendar-feed/sync', static function (): void {
-    Auth::requireRole(['super_admin','admin']);verify_csrf();$pdo=Database::connection();$pid=(int)($_POST['property_id']??0);$feedId=(int)($_POST['feed_id']??0);
-    $feedOwn=$pdo->prepare("SELECT id FROM property_calendar_feeds WHERE id=? AND property_id=? AND direction='import' AND enabled=1 LIMIT 1");$feedOwn->execute([$feedId,$pid]);if(!$feedOwn->fetchColumn()){http_response_code(404);return;}
-    $feedOwn=$pdo->prepare("SELECT id FROM property_calendar_feeds WHERE id=? AND property_id=? AND direction='import' AND enabled=1 LIMIT 1");$feedOwn->execute([$feedId,$pid]);if(!$feedOwn->fetchColumn()){http_response_code(404);return;}
-    try{$result=\App\Core\CalendarSyncService::syncFeed($pdo,$feedId,$pid);$_SESSION['villa_admin_calendar_property_message']=$result['blocked'].' tarih aralığı engellendi; '.$result['conflicts'].' rezervasyon çakışması atlandı.';$_SESSION['villa_admin_calendar_property_message_type']='success';}
-    catch(Throwable $e){$_SESSION['villa_admin_calendar_property_message']=$e->getMessage();$_SESSION['villa_admin_calendar_property_message_type']='error';}
-    redirect('/admin/properties/'.$pid.'/calendar-sync');
-});
-$router->post('/admin/properties/calendar-feed/delete', static function (): void {
-    Auth::requireRole(['super_admin','admin']);verify_csrf();$pdo=Database::connection();$pid=(int)($_POST['property_id']??0);$feedId=(int)($_POST['feed_id']??0);
-    try{\App\Core\CalendarSyncService::deleteFeed($pdo,$feedId,$pid);$_SESSION['villa_admin_calendar_property_message']='Takvim bağlantısı kaldırıldı ve içe aktarılan tarih blokları silindi.';$_SESSION['villa_admin_calendar_property_message_type']='success';}
-    catch(Throwable $e){$_SESSION['villa_admin_calendar_property_message']=$e->getMessage();$_SESSION['villa_admin_calendar_property_message_type']='error';}
-    redirect('/admin/properties/'.$pid.'/calendar-sync');
-});
 
 $router->post('/admin/properties/availability/save', static function (): void {
     Auth::requireRole(['super_admin','admin']);verify_csrf();$pdo=Database::connection();$pid=(int)($_POST['property_id']??0);$ruleId=(int)($_POST['id']??0);$from=(string)($_POST['date_from']??'');$to=(string)($_POST['date_to']??'');$status=($_POST['status']??'')==='available'?'available':'blocked';$price=trim((string)($_POST['nightly_price']??''));$a=DateTimeImmutable::createFromFormat('!Y-m-d',$from);$b=DateTimeImmutable::createFromFormat('!Y-m-d',$to);
@@ -2329,54 +2290,6 @@ $router->post('/vendor/properties/booking-time-options/save', static function():
     redirect('/vendor/properties/'.$pid.'/booking-time-options');
 });
 
-$router->get('/vendor/properties/{id}/calendar-sync', static function (array $params): void {
-    Auth::requireRole(['vendor']);$pdo=Database::connection();
-    $vendorStmt=$pdo->prepare('SELECT id,status FROM vendors WHERE user_id=? LIMIT 1');$vendorStmt->execute([(int)Auth::user()['id']]);$vendor=$vendorStmt->fetch(PDO::FETCH_ASSOC);
-    if(!$vendor||!Auth::canManageVendorBookings((string)$vendor['status'])){http_response_code(403);return;}
-    $propertyStmt=$pdo->prepare('SELECT id,title FROM properties WHERE id=? AND vendor_id=? LIMIT 1');$propertyStmt->execute([(int)$params['id'],(int)$vendor['id']]);$property=$propertyStmt->fetch(PDO::FETCH_ASSOC);
-    if(!$property){http_response_code(404);return;}
-    $feedStmt=$pdo->prepare('SELECT id,label,direction,last_sync_status,last_sync_message,last_synced_at FROM property_calendar_feeds WHERE property_id=? ORDER BY direction,id DESC');$feedStmt->execute([(int)$property['id']]);$feeds=$feedStmt->fetchAll(PDO::FETCH_ASSOC);
-    $calendarMessage=(string)($_SESSION['villa_calendar_message']??'');$calendarMessageType=(string)($_SESSION['villa_calendar_message_type']??'success');$newExportUrl=(string)($_SESSION['villa_calendar_export_url']??'');
-    unset($_SESSION['villa_calendar_message'],$_SESSION['villa_calendar_message_type'],$_SESSION['villa_calendar_export_url']);
-    ThemeManager::renderTemplate('templates/pages/vendor/calendar-sync.php',get_defined_vars());
-});
-$router->post('/vendor/properties/calendar-feed/add', static function (): void {
-    Auth::requireRole(['vendor']);verify_csrf();$pdo=Database::connection();$userId=(int)Auth::user()['id'];
-    $vendorStmt=$pdo->prepare('SELECT id,status FROM vendors WHERE user_id=? LIMIT 1');$vendorStmt->execute([$userId]);$vendor=$vendorStmt->fetch(PDO::FETCH_ASSOC);$pid=(int)($_POST['property_id']??0);
-    if(!$vendor||!Auth::canManageVendorBookings((string)$vendor['status'])){http_response_code(403);return;}
-    $own=$pdo->prepare('SELECT id FROM properties WHERE id=? AND vendor_id=? LIMIT 1');$own->execute([$pid,(int)$vendor['id']]);if(!$own->fetchColumn()){http_response_code(404);return;}
-    try{\App\Core\CalendarSyncService::createImportFeed($pdo,$pid,(string)($_POST['label']??''),(string)($_POST['url']??''));$_SESSION['villa_calendar_message']='Harici takvim kaynağı eklendi.';$_SESSION['villa_calendar_message_type']='success';}
-    catch(Throwable $e){$_SESSION['villa_calendar_message']=$e->getMessage();$_SESSION['villa_calendar_message_type']='error';}
-    redirect('/vendor/properties/'.$pid.'/calendar-sync');
-});
-$router->post('/vendor/properties/calendar-feed/export', static function (): void {
-    Auth::requireRole(['vendor']);verify_csrf();$pdo=Database::connection();$userId=(int)Auth::user()['id'];
-    $vendorStmt=$pdo->prepare('SELECT id,status FROM vendors WHERE user_id=? LIMIT 1');$vendorStmt->execute([$userId]);$vendor=$vendorStmt->fetch(PDO::FETCH_ASSOC);$pid=(int)($_POST['property_id']??0);
-    if(!$vendor||!Auth::canManageVendorBookings((string)$vendor['status'])){http_response_code(403);return;}
-    $own=$pdo->prepare('SELECT title FROM properties WHERE id=? AND vendor_id=? LIMIT 1');$own->execute([$pid,(int)$vendor['id']]);$title=(string)($own->fetchColumn()?:'');
-    if($title===''){http_response_code(404);return;}
-    try{$created=\App\Core\CalendarSyncService::createExportFeed($pdo,$pid,$title.' takvimi');$_SESSION['villa_calendar_export_url']=app_url('/calendar/export/'.$created['token']);$_SESSION['villa_calendar_message']='Dışa aktarma bağlantısı oluşturuldu. Güvenli yerde saklayın.';$_SESSION['villa_calendar_message_type']='success';}
-    catch(Throwable $e){$_SESSION['villa_calendar_message']=$e->getMessage();$_SESSION['villa_calendar_message_type']='error';}
-    redirect('/vendor/properties/'.$pid.'/calendar-sync');
-});
-$router->post('/vendor/properties/calendar-feed/sync', static function (): void {
-    Auth::requireRole(['vendor']);verify_csrf();$pdo=Database::connection();$userId=(int)Auth::user()['id'];$pid=(int)($_POST['property_id']??0);$feedId=(int)($_POST['feed_id']??0);
-    $vendorStmt=$pdo->prepare('SELECT id,status FROM vendors WHERE user_id=? LIMIT 1');$vendorStmt->execute([$userId]);$vendor=$vendorStmt->fetch(PDO::FETCH_ASSOC);
-    if(!$vendor||!Auth::canManageVendorBookings((string)$vendor['status'])){http_response_code(403);return;}
-    $own=$pdo->prepare('SELECT id FROM properties WHERE id=? AND vendor_id=? LIMIT 1');$own->execute([$pid,(int)$vendor['id']]);if(!$own->fetchColumn()){http_response_code(404);return;}
-    try{$result=\App\Core\CalendarSyncService::syncFeed($pdo,$feedId,$pid);$_SESSION['villa_calendar_message']=$result['blocked'].' tarih aralığı engellendi; '.$result['conflicts'].' rezervasyon çakışması atlandı.';$_SESSION['villa_calendar_message_type']='success';}
-    catch(Throwable $e){$_SESSION['villa_calendar_message']=$e->getMessage();$_SESSION['villa_calendar_message_type']='error';}
-    redirect('/vendor/properties/'.$pid.'/calendar-sync');
-});
-$router->post('/vendor/properties/calendar-feed/delete', static function (): void {
-    Auth::requireRole(['vendor']);verify_csrf();$pdo=Database::connection();$userId=(int)Auth::user()['id'];$pid=(int)($_POST['property_id']??0);$feedId=(int)($_POST['feed_id']??0);
-    $vendorStmt=$pdo->prepare('SELECT id,status FROM vendors WHERE user_id=? LIMIT 1');$vendorStmt->execute([$userId]);$vendor=$vendorStmt->fetch(PDO::FETCH_ASSOC);
-    if(!$vendor||!Auth::canManageVendorBookings((string)$vendor['status'])){http_response_code(403);return;}
-    $own=$pdo->prepare('SELECT id FROM properties WHERE id=? AND vendor_id=? LIMIT 1');$own->execute([$pid,(int)$vendor['id']]);if(!$own->fetchColumn()){http_response_code(404);return;}
-    try{\App\Core\CalendarSyncService::deleteFeed($pdo,$feedId,$pid);$_SESSION['villa_calendar_message']='Takvim bağlantısı kaldırıldı ve içe aktarılan tarih blokları silindi.';$_SESSION['villa_calendar_message_type']='success';}
-    catch(Throwable $e){$_SESSION['villa_calendar_message']=$e->getMessage();$_SESSION['villa_calendar_message_type']='error';}
-    redirect('/vendor/properties/'.$pid.'/calendar-sync');
-});
 $router->post('/vendor/properties/availability/save', static function (): void {
     Auth::requireRole(['vendor']);verify_csrf();$pdo=Database::connection();$v=$pdo->prepare('SELECT id,status FROM vendors WHERE user_id=?');$v->execute([(int)Auth::user()['id']]);$vendor=$v->fetch(PDO::FETCH_ASSOC);if(!$vendor||!Auth::canManageVendorBookings((string)$vendor['status'])){http_response_code(403);return;}$vid=(int)$vendor['id'];$pid=(int)($_POST['property_id']??0);$own=$pdo->prepare('SELECT id FROM properties WHERE id=? AND vendor_id=?');$own->execute([$pid,$vid]);if(!$own->fetchColumn()){http_response_code(404);return;}
     $ruleId=(int)($_POST['id']??0);$from=(string)($_POST['date_from']??'');$to=(string)($_POST['date_to']??'');$status=($_POST['status']??'')==='available'?'available':'blocked';$price=trim((string)($_POST['nightly_price']??''));$a=DateTimeImmutable::createFromFormat('!Y-m-d',$from);$b=DateTimeImmutable::createFromFormat('!Y-m-d',$to);
@@ -4348,41 +4261,6 @@ $router->post('/admin/finance/payout/update', static function (): void {
     redirect('/admin/finance');
 });
 
-$router->get('/calendar/export/{token}', static function (array $params): void {
-    $pdo=Database::connection();$feed=\App\Core\CalendarSyncService::exportFeed($pdo,(string)($params['token']??''));
-    if(!$feed){http_response_code(404);exit('Calendar feed not found.');}
-    $calendar=\App\Core\CalendarSyncService::exportIcs($pdo,(int)$feed['property_id']);
-    header('Content-Type: text/calendar; charset=utf-8');header('Content-Disposition: inline; filename="villa-calendar.ics"');header('Cache-Control: no-store, max-age=0');header('X-Robots-Tag: noindex, nofollow');header('X-Content-Type-Options: nosniff');
-    echo $calendar;exit;
-});
-$router->get('/cron/calendar-sync', static function (): void {
-    $pdo=Database::connection();
-    if(!\App\Core\CalendarSyncService::verifyCronToken($pdo,(string)($_GET['token']??''))){http_response_code(403);header('Content-Type:text/plain; charset=utf-8');exit('Forbidden');}
-    try{$result=\App\Core\CalendarSyncService::cronSync($pdo);header('Content-Type:text/plain; charset=utf-8');echo 'Calendar sync completed. Total: '.$result['total'].'; success: '.$result['success'].'; failed: '.$result['failed'];}
-    catch(Throwable $e){error_log('Calendar cron failed: '.$e->getMessage());http_response_code(500);header('Content-Type:text/plain; charset=utf-8');echo 'Calendar sync failed.';}
-    exit;
-});
-$router->get('/admin/calendar-sync', static function (): void {
-    Auth::requireRole(['super_admin','admin']);$pdo=Database::connection();
-    $cronToken=\App\Core\CalendarSyncService::cronToken($pdo);
-    $cronUrl=app_url('/cron/calendar-sync?token='.rawurlencode($cronToken));
-    $feeds=$pdo->query('SELECT f.id,f.label,f.direction,f.enabled,f.last_sync_status,f.last_sync_message,f.last_synced_at,p.title AS property_title,p.city FROM property_calendar_feeds f JOIN properties p ON p.id=f.property_id ORDER BY f.id DESC LIMIT 100')->fetchAll(PDO::FETCH_ASSOC);
-    $syncLogs=$pdo->query('SELECT l.*,f.label,p.title AS property_title FROM calendar_sync_logs l JOIN property_calendar_feeds f ON f.id=l.feed_id JOIN properties p ON p.id=l.property_id ORDER BY l.id DESC LIMIT 100')->fetchAll(PDO::FETCH_ASSOC);
-    $calendarMessage=(string)($_SESSION['villa_admin_calendar_message']??'');unset($_SESSION['villa_admin_calendar_message']);
-    ThemeManager::renderTemplate('templates/pages/admin/calendar-sync.php',get_defined_vars());
-});
-$router->post('/admin/calendar-sync/rotate-token', static function (): void {
-    Auth::requireRole(['super_admin','admin']);verify_csrf();$pdo=Database::connection();
-    \App\Core\CalendarSyncService::rotateCronToken($pdo);
-    $_SESSION['villa_admin_calendar_message']='Cron tokeni yenilendi. Önceki Cron URL artık çalışmayacak.';
-    redirect('/admin/calendar-sync');
-});
-$router->post('/admin/calendar-sync/run-now', static function (): void {
-    Auth::requireRole(['super_admin','admin']);verify_csrf();$pdo=Database::connection();
-    try{$result=\App\Core\CalendarSyncService::cronSync($pdo);$_SESSION['villa_admin_calendar_message']='Senkronizasyon tamamlandı. Başarılı: '.$result['success'].'; başarısız: '.$result['failed'].'.';}
-    catch(Throwable $e){$_SESSION['villa_admin_calendar_message']=$e->getMessage();}
-    redirect('/admin/calendar-sync');
-});
 
 $router->get('/admin/finance', static function (): void {
     Auth::requireRole(['super_admin','admin']);
