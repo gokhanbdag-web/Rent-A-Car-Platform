@@ -44,3 +44,11 @@ All items below are planned or inherited pending rental-specific verification, n
 - Implemented: vehicle model catalog, plate-level fleet units and rental allocations. MySQL 8 smoke and PHP core checks passed on resolved PR #2 head; merged. Booking integration and locking pending.
 
 Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial scope remains planned until implemented and verified.
+
+- Stage 1 partial: removed 15 external calendar routes; internal availability routes retained. UI, services, migrations, branding and demo cleanup pending. CI pending.
+
+- Removed external calendar action from shared availability template and removed obsolete URL assignments. Remaining navigation and schema dependencies require verification.
+
+- External calendar services, templates and obsolete dedicated tests removed; migration 068 drops integration metadata while preserving availability records. Full dependency and installation verification pending.
+
+- Migration 068 regression test added to MySQL CI: legacy linked and manual availability preserved, all four integration tables removed, migration rerun safe. CI verification pending.
