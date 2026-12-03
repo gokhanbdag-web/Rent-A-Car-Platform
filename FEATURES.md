@@ -46,3 +46,5 @@ All items below are planned or inherited pending rental-specific verification, n
 Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial scope remains planned until implemented and verified.
 
 - Stage 1 partial: removed 15 external calendar routes; internal availability routes retained. UI, services, migrations, branding and demo cleanup pending. CI pending.
+
+- Removed external calendar action from shared availability template and removed obsolete URL assignments. Remaining navigation and schema dependencies require verification.
