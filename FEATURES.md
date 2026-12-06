@@ -68,3 +68,5 @@ Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial 
 - Replaced desktop and mobile homepage geographic search inputs with vehicle name search. Remaining legacy destination widgets and seeded CMS content pending. CI verification pending.
 
 - Stage 1 homepage cleanup: removed legacy destination, holiday style and gallery sections where rendered as standalone blocks; updated rental-facing default copy and reset the inherited English homepage CMS content on fresh installation. Legacy property schema, shared card components and other inherited seed migrations remain pending conversion; CI pending.
+
+- Stage 1: retired eight seed-only villa demonstration migrations without changing migration identifiers; retained review schema migration but removed demo reviewer and review inserts. Fresh installer removes inherited disabled demo reviewer accounts. Existing upgraded databases are not bulk-purged by these changes. Remaining legacy schema and runtime features pending conversion; CI pending.

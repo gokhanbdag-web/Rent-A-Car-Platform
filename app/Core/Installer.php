@@ -112,6 +112,7 @@ final class Installer
             $pdo->exec('DELETE FROM navigation_items');
             $pdo->exec('DELETE FROM blog_posts');
             $pdo->exec('DELETE FROM properties');
+            $pdo->exec("DELETE FROM users WHERE email LIKE 'demo-reviewer-%@demo.invalid' AND password_hash='!DEMO_ACCOUNT_DISABLED!'");
             // Every installation must have an editable CMS homepage record, including
             // installations without sample properties. Never delete real CMS pages.
             {
