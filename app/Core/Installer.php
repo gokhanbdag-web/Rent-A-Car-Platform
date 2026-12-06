@@ -119,7 +119,7 @@ final class Installer
                 $demoUser = $pdo->prepare("INSERT INTO users (username,email,password_hash,role,status,created_at) VALUES (?,?,?,'vendor','active',NOW()) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)");
                 $demoUser->execute([$demoUsername, $demoEmail, password_hash($demoPassword, PASSWORD_DEFAULT)]);
                 $demoUserId = (int)$pdo->lastInsertId();
-                $demoVendor = $pdo->prepare("INSERT INTO vendors (user_id,business_name,status,created_at) VALUES (?,'Demo Villa Collection','approved',NOW()) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)");
+                $demoVendor = $pdo->prepare("INSERT INTO vendors (user_id,business_name,status,created_at) VALUES (?,'Demo Car Rental','approved',NOW()) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)");
                 $demoVendor->execute([$demoUserId]);
                 $demoVendorId = (int)$pdo->lastInsertId();
                 $pdo->prepare('UPDATE properties SET vendor_id=? WHERE vendor_id IS NULL')->execute([$demoVendorId]);
@@ -140,7 +140,7 @@ final class Installer
                 $home->execute();
                 $homeId=(int)($home->fetchColumn() ?: 0);
                 if($homeId===0){
-                    $add=$pdo->prepare("INSERT INTO cms_pages(language_code,title,slug,content,status,meta_title,meta_description) VALUES('en','Home','home','','published','Home | VillaStay','Explore private villa rentals')");
+                    $add=$pdo->prepare("INSERT INTO cms_pages(language_code,title,slug,content,status,meta_title,meta_description) VALUES('en','Home','home','','published','Home | Rent a Car','Explore rental vehicles')");
                     $add->execute();
                     $homeId=(int)$pdo->lastInsertId();
                 }
