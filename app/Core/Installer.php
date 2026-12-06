@@ -62,8 +62,6 @@ final class Installer
     {
         if (self::isInstalled()) throw new \RuntimeException('The application is already installed.');
         $mode = (string)($input['mode'] ?? '');
-        // Rental demo is not available until the fleet storefront is implemented.
-        $installDemo = false;
         if (!in_array($mode, ['single_vendor', 'multi_vendor'], true)) throw new \InvalidArgumentException('Invalid business model.');
         $username = trim((string)($input['admin_username'] ?? ''));
         $email = filter_var(trim((string)($input['admin_email'] ?? '')), FILTER_VALIDATE_EMAIL);
@@ -109,31 +107,11 @@ final class Installer
             }
             Migrator::run($pdo, $root);
 
-            // Seed the selected storefront model after the shared schema and content.
-            // Single-vendor installations retain platform-owned properties.
-            // Multi-vendor installations assign the demo portfolio to a dedicated
-            // approved demo vendor backed by a separate account.
-            if ($mode === 'multi_vendor' && $installDemo) {
-                $demoPassword = bin2hex(random_bytes(24));
-                $demoEmail = 'demo-vendor@localhost.invalid';
-                $demoUsername = 'demo_vendor';
-                $demoUser = $pdo->prepare("INSERT INTO users (username,email,password_hash,role,status,created_at) VALUES (?,?,?,'vendor','active',NOW()) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)");
-                $demoUser->execute([$demoUsername, $demoEmail, password_hash($demoPassword, PASSWORD_DEFAULT)]);
-                $demoUserId = (int)$pdo->lastInsertId();
-                $demoVendor = $pdo->prepare("INSERT INTO vendors (user_id,business_name,status,created_at) VALUES (?,'Demo Car Rental','approved',NOW()) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)");
-                $demoVendor->execute([$demoUserId]);
-                $demoVendorId = (int)$pdo->lastInsertId();
-                $pdo->prepare('UPDATE properties SET vendor_id=? WHERE vendor_id IS NULL')->execute([$demoVendorId]);
-            }
-
-            // Demo seed migrations run before installer options are known. Remove their
-            // sample content on clean installations, without touching structural tables.
-            if (!$installDemo) {
-                $pdo->exec('DELETE FROM cms_page_layouts');
-                $pdo->exec('DELETE FROM navigation_items');
-                $pdo->exec('DELETE FROM blog_posts');
-                $pdo->exec('DELETE FROM properties');
-            }
+            // Fresh installations discard inherited sample listings and layouts.
+            $pdo->exec('DELETE FROM cms_page_layouts');
+            $pdo->exec('DELETE FROM navigation_items');
+            $pdo->exec('DELETE FROM blog_posts');
+            $pdo->exec('DELETE FROM properties');
             // Every installation must have an editable CMS homepage record, including
             // installations without sample properties. Never delete real CMS pages.
             {
@@ -145,19 +123,6 @@ final class Installer
                     $add->execute();
                     $homeId=(int)$pdo->lastInsertId();
                 }
-                if ($installDemo) {
-                // Use the same reusable homepage template exposed to the page editor.
-                // Avoid a second, divergent hard-coded installer homepage.
-                $templateStmt=$pdo->prepare("SELECT layout_json FROM cms_page_templates WHERE slug='villa-classic' LIMIT 1");
-                $templateStmt->execute();
-                $templateJson=$templateStmt->fetchColumn();
-                $demoLayout=is_string($templateJson) ? json_decode($templateJson,true) : null;
-                if(!is_array($demoLayout)||!isset($demoLayout['rows'])){
-                    throw new \RuntimeException('Default homepage template is missing or invalid.');
-                }
-                $layoutStmt=$pdo->prepare('INSERT INTO cms_page_layouts(page_key,language_code,layout_json) VALUES(?,?,?) ON DUPLICATE KEY UPDATE layout_json=layout_json');
-                $layoutStmt->execute(['page:'.$homeId,'en',json_encode($demoLayout,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)]);
-                }
             }
 
             $pdo->beginTransaction();
@@ -165,8 +130,8 @@ final class Installer
             $stmt->execute([$username, $email, password_hash($password, PASSWORD_DEFAULT), 'super_admin', 'active']);
             $settings = [
                 'app.mode' => $mode,
-                'app.demo_enabled' => $installDemo ? '1' : '0',
-                'cms.homepage_id' => $installDemo ? (string)$homeId : '0',
+                'app.demo_enabled' => '0',
+                'cms.homepage_id' => (string)$homeId,
                 'app.locale' => 'en',
                 'app.timezone' => 'Europe/Istanbul',
                 'app.installed_at' => date(DATE_ATOM),
