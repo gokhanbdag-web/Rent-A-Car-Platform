@@ -1124,7 +1124,7 @@ final class ThemeManager
         $brandSettings = $variables['brandSettings'];
         $logoUrl = (string)($brandSettings['logo_url'] ?? '');
         if ($logoUrl !== '') {
-            $siteName = (string)($variables['content']['site_name'] ?? $variables['siteName'] ?? 'VillaStay');
+            $siteName = (string)($variables['content']['site_name'] ?? $variables['siteName'] ?? 'Rent a Car');
             $logoMarkup = '<img class="theme-brand-logo" src="' . e($logoUrl) . '" alt="' . e($siteName) . '">';
             $html = preg_replace('~<span class="theme-brand-name">.*?</span>~s', $logoMarkup, $html) ?? $html;
         }
@@ -1135,7 +1135,7 @@ final class ThemeManager
             ob_start();
             self::renderPartial('partials/shared-topbar.php', [
                 'logoUrl' => $logoUrl,
-                'siteName' => (string)($variables['content']['site_name'] ?? $variables['siteName'] ?? 'VillaStay'),
+                'siteName' => (string)($variables['content']['site_name'] ?? $variables['siteName'] ?? 'Rent a Car'),
             ]);
             $logoTopbar = (string)ob_get_clean();
             $html = preg_replace('~<header\\b~i', $logoTopbar . '<header', $html, 1) ?? $html;

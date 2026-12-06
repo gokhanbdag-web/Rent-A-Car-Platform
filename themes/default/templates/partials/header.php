@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Shared top section before the homepage hero.
  * Logo, navigation and mobile menu share the same HTML structure across pages.
  */
-$themeSiteName = (string) ($content['site_name'] ?? $siteName ?? 'VillaStay');
+$themeSiteName = (string) ($content['site_name'] ?? $siteName ?? 'Rent a Car');
 $themeBrandSettings = is_array($brandSettings ?? null) ? $brandSettings : [];
 $themeLogoUrl = (string) ($themeBrandSettings['logo_url'] ?? '');
 $navItems = $navigation ?? [];

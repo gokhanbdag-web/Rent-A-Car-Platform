@@ -29,16 +29,16 @@ INSERT INTO translations(language_code,translation_key,translation_value) VALUES
 ON DUPLICATE KEY UPDATE translation_value=VALUES(translation_value);
 
 INSERT INTO translations(language_code,translation_key,translation_value) VALUES
-('en','email.smtp.test.subject','Villa platform SMTP test email'),
-('en','email.smtp.test.html','<p>Your SMTP connection has been verified successfully.</p><p>Villa platform email delivery test.</p>'),
-('en','email.smtp.test.text','Your SMTP connection has been verified successfully. Villa platform email delivery test.')
+('en','email.smtp.test.subject','Vehicle rental platform SMTP test email'),
+('en','email.smtp.test.html','<p>Your SMTP connection has been verified successfully.</p><p>Vehicle rental platform email delivery test.</p>'),
+('en','email.smtp.test.text','Your SMTP connection has been verified successfully. Vehicle rental platform email delivery test.')
 ON DUPLICATE KEY UPDATE translation_value=VALUES(translation_value);
 
 INSERT INTO translations(language_code,translation_key,translation_value) VALUES
-('en','seo.listing.title','Explore holiday stays'),
-('en','seo.listing.description','Discover holiday villas, private pool homes and unique places to stay.'),
-('en','seo.blog.archive.title','Blog & Travel Guide'),
-('en','seo.blog.archive.description','Villa holidays, destinations, travel tips and accommodation guides.'),
+('en','seo.listing.title','Explore rental vehicles'),
+('en','seo.listing.description','Browse rental vehicles and compare options.'),
+('en','seo.blog.archive.title','Rental Blog & Guide'),
+('en','seo.blog.archive.description','Vehicle rental information and driving guides.'),
 ('en','seo.blog.search.title','Search results'),
 ('en','seo.blog.category.title','Category: :name'),
 ('en','seo.blog.tag.title','Tag: :name')

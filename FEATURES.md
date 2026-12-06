@@ -72,3 +72,5 @@ Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial 
 - Stage 1: retired eight seed-only villa demonstration migrations without changing migration identifiers; retained review schema migration but removed demo reviewer and review inserts. Fresh installer removes inherited disabled demo reviewer accounts. Existing upgraded databases are not bulk-purged by these changes. Remaining legacy schema and runtime features pending conversion; CI pending.
 
 - Stage 1: retired public geographic destination listing query; legacy destination URLs redirect to the catalog. Core and database checks on previous commit f407c67 all passed. New commit CI pending. Legacy geographic templates, property model and booking dependencies still require conversion.
+
+- Stage 1: replaced inherited default site branding, catalog and email/SEO copy with rental wording; retired Mediterranean holiday homepage seeds. Updated both theme manifests and shared header/render branding defaults. Existing database overrides and legacy property runtime remain pending; CI pending. Previous commit 4d07bdb passed four CI checks.
