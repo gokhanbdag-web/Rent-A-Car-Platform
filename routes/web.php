@@ -599,15 +599,9 @@ $router->get('/konaklamalar', static function (): void {
 });
 
 $router->get('/destinasyonlar', static function (): void {
-    $pdo=Database::connection();$user=Auth::user();$locale=Translator::locale();
-    $content=villa_site_content($pdo,$locale);
-    $navigation=villa_navigation_tree($pdo,'header',$locale);$footerNavigation=villa_navigation_tree($pdo,'footer',$locale);
-    $destinationsSql = "SELECT l.id AS location_id,l.name AS city,COUNT(DISTINCT p.id) AS property_count,(SELECT pm.file_path FROM property_media pm JOIN properties p2 ON p2.id=pm.property_id WHERE p2.status='published' AND p2.location_city_id=l.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image FROM locations l JOIN properties p ON p.location_city_id=l.id AND p.status='published' WHERE l.location_type='city' AND l.is_active=1 GROUP BY l.id,l.name,l.sort_order ORDER BY property_count DESC,l.sort_order,l.name";
-    $destinations = \App\Core\ContentTranslator::apply($pdo,$pdo->query($destinationsSql)->fetchAll(),'location',$locale);
-    
-    $mode=(string)($pdo->query("SELECT setting_value FROM settings WHERE setting_key='app.mode' LIMIT 1")->fetchColumn() ?: 'single_vendor');
-    $user=Auth::user();
-    ThemeManager::render('destinations.php', get_defined_vars());
+    // Preserve old inbound links without exposing geographic listings.
+    header('Location: /konaklamalar', true, 301);
+    exit;
 });
 
 $router->get('/api/villas/suggest', static function (): void {
