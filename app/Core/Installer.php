@@ -122,6 +122,9 @@ final class Installer
                     $add=$pdo->prepare("INSERT INTO cms_pages(language_code,title,slug,content,status,meta_title,meta_description) VALUES('en','Home','home','','published','Home | Rent a Car','Explore rental vehicles')");
                     $add->execute();
                     $homeId=(int)$pdo->lastInsertId();
+                } else {
+                    $resetHome=$pdo->prepare("UPDATE cms_pages SET title='Home', content='', meta_title='Home | Rent a Car', meta_description='Explore rental vehicles' WHERE id=?");
+                    $resetHome->execute([$homeId]);
                 }
             }
 

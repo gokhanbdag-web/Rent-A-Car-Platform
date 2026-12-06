@@ -66,3 +66,5 @@ Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial 
 - Stage 1: homepage no longer queries geographic destination listings or live destination counts. Remaining destination widgets and inherited demo CMS content pending. CI verification pending.
 
 - Replaced desktop and mobile homepage geographic search inputs with vehicle name search. Remaining legacy destination widgets and seeded CMS content pending. CI verification pending.
+
+- Stage 1 homepage cleanup: removed legacy destination, holiday style and gallery sections where rendered as standalone blocks; updated rental-facing default copy and reset the inherited English homepage CMS content on fresh installation. Legacy property schema, shared card components and other inherited seed migrations remain pending conversion; CI pending.
