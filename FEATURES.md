@@ -62,3 +62,5 @@ Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial 
 - Removed geographic request parameters and SQL predicates from the legacy public listing route, and removed its five geographic form controls. Rebranded route-level fallback site name and updater user agent. Homepage destination widgets, legacy scripts and seeded CMS content remain pending. CI verification pending.
 
 - Removed unreachable inherited demo-vendor and Villa homepage-template installer branches, selected the editable clean homepage, and removed obsolete listing geographic JavaScript. Historical migrations and homepage destination components remain pending; CI verification pending.
+
+- Stage 1: homepage no longer queries geographic destination listings or live destination counts. Remaining destination widgets and inherited demo CMS content pending. CI verification pending.

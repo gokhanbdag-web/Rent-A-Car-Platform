@@ -397,13 +397,11 @@ function villa_render_homepage(string $locale, ?array $preview = null): void {
     $content=villa_site_content($pdo,$locale);
     villa_perf_mark('home:navigation_loaded');
     $navigation=villa_navigation_tree($pdo,'header',$locale);$footerNavigation=villa_navigation_tree($pdo,'footer',$locale);
-    villa_perf_mark('home:destinations_query');
-    $destinations=$pdo->query("SELECT l.id AS id,l.id AS location_id,l.name AS name,l.name AS city,COUNT(DISTINCT p.id) AS property_count,(SELECT pm.file_path FROM property_media pm JOIN properties p2 ON p2.id=pm.property_id WHERE p2.status='published' AND p2.location_city_id=l.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image FROM locations l JOIN locations c ON c.id=l.parent_id AND c.location_type='country' AND c.is_active=1 JOIN properties p ON p.status='published' AND p.location_city_id=l.id WHERE l.location_type='city' AND l.is_active=1 GROUP BY l.id,l.name,l.sort_order ORDER BY property_count DESC,l.sort_order,l.name LIMIT 6")->fetchAll(PDO::FETCH_ASSOC);
-     $destinations=\App\Core\ContentTranslator::apply($pdo,$destinations,'location',$locale);foreach($destinations as &$destination){$destination['city']=$destination['name'];}unset($destination);
+    $destinations=[];
     $homepageStatsSettings=ThemeManager::homepageStatsSettings();
     $homepageStatsLive=$pdo->query("SELECT
         (SELECT COUNT(*) FROM properties WHERE status='published') AS villas,
-        (SELECT COUNT(DISTINCT l.id) FROM locations l JOIN locations c ON c.id=l.parent_id AND c.location_type='country' AND c.is_active=1 JOIN properties p ON p.location_city_id=l.id AND p.status='published' WHERE l.location_type='city' AND l.is_active=1) AS destinations,
+        0 AS destinations,
         (SELECT COUNT(*) FROM users WHERE role='customer' AND status='active') AS customers,
         (SELECT COUNT(*) FROM reviews WHERE status='approved') AS reviews")->fetch(PDO::FETCH_ASSOC) ?: [];
     $homepageStats=[];
