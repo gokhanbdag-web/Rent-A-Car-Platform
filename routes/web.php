@@ -112,7 +112,7 @@ function villa_render_account_view(string $view, array $variables): void {
     $navigation = villa_navigation_tree($pdo, 'header', $locale);
     $footerNavigation = villa_navigation_tree($pdo, 'footer', $locale);
     $content = villa_site_content($pdo,$locale);
-    $siteName = (string)($content['site_name'] ?? 'VillaStay');
+    $siteName = (string)($content['site_name'] ?? 'Rent a Car');
     $accountView = $view;
     ThemeManager::render('account.php', array_merge($variables, compact('navigation','footerNavigation','content','siteName','accountView')));
 }
@@ -169,7 +169,7 @@ function villa_resolve_location(PDO $pdo): array {
     return ['location_country_id'=>$ids['country'],'location_city_id'=>$ids['city'],'location_district_id'=>$district?$ids['district']:null,'location_neighborhood_id'=>$neighborhood?$ids['neighborhood']:null,'country'=>$country['name'],'city'=>$city['name'],'district'=>$district['name']??'','neighborhood'=>$neighborhood['name']??''];
 }
 function villa_update_http_get(string $url, bool $json = true): ?array {
-    $headers = "User-Agent: VillaRentalPlatform-Updater/1.0\r\nAccept: " . ($json ? "application/vnd.github+json" : "text/plain") . "\r\n";
+    $headers = "User-Agent: RentACarPlatform-Updater/1.0\r\nAccept: " . ($json ? "application/vnd.github+json" : "text/plain") . "\r\n";
     $token = trim((string)(getenv('VILLA_GITHUB_TOKEN') ?: ''));
     if ($token !== '') $headers .= "Authorization: Bearer " . $token . "\r\n";
     if (function_exists('curl_init')) {
@@ -544,19 +544,6 @@ $router->get('/konaklamalar', static function (): void {
     $footerNavigation = villa_navigation_tree($pdo,'footer',$locale);
     $categories = $pdo->query('SELECT id,name,slug FROM property_categories WHERE is_active=1 ORDER BY sort_order,name')->fetchAll();
      $categories=\App\Core\ContentTranslator::apply($pdo,$categories,'property_category',$locale);
-    $locationCountries=$pdo->query("SELECT id,name FROM locations WHERE location_type='country' AND is_active=1 ORDER BY sort_order,name")->fetchAll();
-    $locationChildren=static function(int $parent) use($pdo,$locale): array {if(!$parent)return [];$s=$pdo->prepare('SELECT id,name FROM locations WHERE parent_id=? AND is_active=1 ORDER BY sort_order,name');$s->execute([$parent]);return \App\Core\ContentTranslator::apply($pdo,$s->fetchAll(),'location',$locale);};    $locationCountryId=max(0,(int)($_GET['country_id']??0));$locationCityId=max(0,(int)($_GET['city_id']??0));$locationDistrictId=max(0,(int)($_GET['district_id']??0));$locationNeighborhoodId=max(0,(int)($_GET['neighborhood_id']??0));
-    $selectedLocationId=max(0,(int)($_GET['location_id']??0));
-    if($selectedLocationId>0){
-        $selectedStmt=$pdo->prepare('SELECT location_type FROM locations WHERE id=? AND is_active=1 LIMIT 1');
-        $selectedStmt->execute([$selectedLocationId]);$selectedType=(string)($selectedStmt->fetchColumn()?:'');
-        if($selectedType==='country')$locationCountryId=$selectedLocationId;
-        elseif($selectedType==='city')$locationCityId=$selectedLocationId;
-        elseif($selectedType==='district')$locationDistrictId=$selectedLocationId;
-        elseif($selectedType==='neighborhood')$locationNeighborhoodId=$selectedLocationId;
-    }
-    $locationCities=$locationChildren($locationCountryId);$locationDistricts=$locationChildren($locationCityId);$locationNeighborhoods=$locationChildren($locationDistrictId);
-    $city = $selectedLocationId>0 ? '' : trim((string)($_GET['city'] ?? ''));
     $villaNameQuery=mb_substr(trim((string)($_GET['q']??'')),0,120);
     $guests = max(0,(int)($_GET['guests'] ?? 0));
     $categoryId = max(0,(int)($_GET['category'] ?? 0));
@@ -581,15 +568,10 @@ $router->get('/konaklamalar', static function (): void {
     }
     if (!$dateRangeValid) { $checkInDate = ''; $checkOutDate = ''; }
     $sort = in_array($_GET['sort'] ?? '', ['price_asc','price_desc'], true) ? $_GET['sort'] : 'newest';
-    $filters = ['q'=>$villaNameQuery,'city' => $city, 'guests' => $guests, 'category' => $categoryId, 'min_price'=>$minPrice, 'max_price'=>$maxPrice, 'sort'=>$sort,'country_id'=>$locationCountryId,'city_id'=>$locationCityId,'district_id'=>$locationDistrictId,'neighborhood_id'=>$locationNeighborhoodId,'check_in'=>$checkInDate,'check_out'=>$checkOutDate];
+    $filters = ['q'=>$villaNameQuery, 'guests' => $guests, 'category' => $categoryId, 'min_price'=>$minPrice, 'max_price'=>$maxPrice, 'sort'=>$sort,'check_in'=>$checkInDate,'check_out'=>$checkOutDate];
     $sql = "SELECT p.*, (SELECT pm.file_path FROM property_media pm WHERE pm.property_id=p.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image,(SELECT COUNT(*) FROM bookings b WHERE b.property_id=p.id AND b.status NOT IN ('cancelled','rejected')) AS booking_count,(SELECT AVG(r.rating) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_average,(SELECT COUNT(*) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_count FROM properties p WHERE p.status='published'";
     $params = [];
-    if ($city !== '') { $sql .= ' AND (p.city LIKE ? OR p.district LIKE ? OR p.country LIKE ?)'; $like='%'.$city.'%'; array_push($params,$like,$like,$like); }
     if ($villaNameQuery !== '') { $sql .= " AND (p.title LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))"; $params[]='%'.$villaNameQuery.'%';$params[]=$locale;$params[]='%'.$villaNameQuery.'%'; }
-    if($locationCountryId>0){$sql.=' AND p.location_country_id=?';$params[]=$locationCountryId;}
-    if($locationCityId>0){$sql.=' AND p.location_city_id=?';$params[]=$locationCityId;}
-    if($locationDistrictId>0){$sql.=' AND p.location_district_id=?';$params[]=$locationDistrictId;}
-    if($locationNeighborhoodId>0){$sql.=' AND p.location_neighborhood_id=?';$params[]=$locationNeighborhoodId;}
     if ($guests > 0) { $sql .= ' AND p.max_guests >= ?'; $params[]=$guests; }
     if ($categoryId > 0) { $sql .= ' AND p.category_id = ?'; $params[]=$categoryId; }
     if ($minPrice > 0) { $sql .= ' AND p.base_nightly_price >= ?'; $params[]=$minPrice; }
@@ -975,7 +957,7 @@ $router->get('/checkout/{bookingCode}', static function(array $params):void {
     $navigation=villa_navigation_tree($pdo,'header',$locale);
     $footerNavigation=villa_navigation_tree($pdo,'footer',$locale);
     $content=villa_site_content($pdo,$locale);
-    $siteName=(string)($content['site_name']??'VillaStay');
+    $siteName=(string)($content['site_name']??'Rent a Car');
     ThemeManager::render('checkout.php',get_defined_vars());
 });
 
@@ -1338,7 +1320,7 @@ foreach(['success','failed','review'] as $paymentResultType){
         $navigation=villa_navigation_tree($pdo,'header',$locale);
         $footerNavigation=villa_navigation_tree($pdo,'footer',$locale);
         $content=villa_site_content($pdo,$locale);
-        $siteName=(string)($content['site_name']??'VillaStay');
+        $siteName=(string)($content['site_name']??'Rent a Car');
         $brandSettings=ThemeManager::brandSettings(ThemeManager::activeSlug());
         ThemeManager::renderTemplate('templates/pages/payment-result.php',get_defined_vars());
     });
@@ -2655,7 +2637,7 @@ $router->get('/page/{slug}', static function (array $params): void {
     if(!$page){$defaultLocale=(string)($pdo->query('SELECT code FROM languages WHERE is_default=1 AND is_active=1 LIMIT 1')->fetchColumn()?:'tr');if($locale!==$defaultLocale){$s->execute([$params['slug'],$defaultLocale]);$page=$s->fetch();}}
     if(!$page){http_response_code(404);echo 'Sayfa bulunamadı.';return;}
     $content=villa_site_content($pdo,$locale);
-    $siteName=$content['site_name']??'VillaStay';
+    $siteName=$content['site_name']??'Rent a Car';
     $navigation=villa_navigation_tree($pdo,'header',$locale);
     $footerNavigation=villa_navigation_tree($pdo,'footer',$locale);
     $mode=(string)($pdo->query("SELECT setting_value FROM settings WHERE setting_key='app.mode' LIMIT 1")->fetchColumn() ?: 'single_vendor');
@@ -2702,7 +2684,7 @@ $router->post('/contact', static function (): void {
 $router->get('/blog', static function (): void {
     $pdo=Database::connection();$locale=Translator::locale();$user=Auth::user();
     $content=villa_site_content($pdo,$locale);
-    $siteName=$content['site_name']??'VillaStay';$navigation=villa_navigation_tree($pdo,'header',$locale);$footerNavigation=villa_navigation_tree($pdo,'footer',$locale);
+    $siteName=$content['site_name']??'Rent a Car';$navigation=villa_navigation_tree($pdo,'header',$locale);$footerNavigation=villa_navigation_tree($pdo,'footer',$locale);
     $q=trim((string)($_GET['q']??''));$pageNo=max(1,(int)($_GET['page']??1));$perPage=9;
     $where=["p.status='published'","(p.published_at IS NULL OR p.published_at<=NOW())"];$params=[];
     if($q!==''){
@@ -2762,7 +2744,7 @@ $router->get('/blog/{slug}', static function (array $params): void {
         $pdo->prepare('UPDATE blog_posts SET views_count=views_count+1 WHERE id=?')->execute([$viewPostId]);
     }
     $locale=Translator::locale();
-    $content=villa_site_content($pdo,$locale);$siteName=$content['site_name']??'VillaStay';
+    $content=villa_site_content($pdo,$locale);$siteName=$content['site_name']??'Rent a Car';
     $navigation=villa_navigation_tree($pdo,'header',$locale);$footerNavigation=villa_navigation_tree($pdo,'footer',$locale);$user=Auth::user();
     $blogCategories=$pdo->query("SELECT c.*,COUNT(pc.post_id) AS post_count FROM blog_categories c LEFT JOIN blog_post_category pc ON pc.category_id=c.id LEFT JOIN blog_posts p ON p.id=pc.post_id AND p.status='published' AND (p.published_at IS NULL OR p.published_at<=NOW()) WHERE c.is_active=1 GROUP BY c.id ORDER BY c.sort_order,c.name")->fetchAll(PDO::FETCH_ASSOC);
     $blogCategories=\App\Core\ContentTranslator::apply($pdo,$blogCategories,'blog_category',$locale);

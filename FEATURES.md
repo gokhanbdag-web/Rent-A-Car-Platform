@@ -58,3 +58,5 @@ Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial 
 - Removed retired location menu entries from shared admin shell and replaced visible admin/installer brand strings. Legacy demo data, templates and public geographic filters still pending; no destructive data migration applied.
 
 - Stage 1: installer now forces clean installation and no longer offers the inherited Villa demo option. Rental demo, remaining seeded CMS content and geographic storefront filters remain pending. CI verification pending.
+
+- Removed geographic request parameters and SQL predicates from the legacy public listing route, and removed its five geographic form controls. Rebranded route-level fallback site name and updater user agent. Homepage destination widgets, legacy scripts and seeded CMS content remain pending. CI verification pending.
