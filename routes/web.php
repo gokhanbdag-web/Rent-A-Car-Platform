@@ -542,7 +542,7 @@ $router->get('/konaklamalar', static function (): void {
     $footerNavigation = villa_navigation_tree($pdo,'footer',$locale);
     $categories = $pdo->query('SELECT id,name,slug FROM property_categories WHERE is_active=1 ORDER BY sort_order,name')->fetchAll();
      $categories=\App\Core\ContentTranslator::apply($pdo,$categories,'property_category',$locale);
-    $villaNameQuery=mb_substr(trim((string)($_GET['q']??'')),0,120);
+    $vehicleNameQuery=mb_substr(trim((string)($_GET['q']??'')),0,120);
     $guests = max(0,(int)($_GET['guests'] ?? 0));
     $categoryId = max(0,(int)($_GET['category'] ?? 0));
     $minPrice = max(0,(float)($_GET['min_price'] ?? 0));
@@ -566,10 +566,10 @@ $router->get('/konaklamalar', static function (): void {
     }
     if (!$dateRangeValid) { $checkInDate = ''; $checkOutDate = ''; }
     $sort = in_array($_GET['sort'] ?? '', ['price_asc','price_desc'], true) ? $_GET['sort'] : 'newest';
-    $filters = ['q'=>$villaNameQuery, 'guests' => $guests, 'category' => $categoryId, 'min_price'=>$minPrice, 'max_price'=>$maxPrice, 'sort'=>$sort,'check_in'=>$checkInDate,'check_out'=>$checkOutDate];
+    $filters = ['q'=>$vehicleNameQuery, 'guests' => $guests, 'category' => $categoryId, 'min_price'=>$minPrice, 'max_price'=>$maxPrice, 'sort'=>$sort,'check_in'=>$checkInDate,'check_out'=>$checkOutDate];
     $sql = "SELECT p.*, (SELECT pm.file_path FROM property_media pm WHERE pm.property_id=p.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image,(SELECT COUNT(*) FROM bookings b WHERE b.property_id=p.id AND b.status NOT IN ('cancelled','rejected')) AS booking_count,(SELECT AVG(r.rating) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_average,(SELECT COUNT(*) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_count FROM properties p WHERE p.status='published'";
     $params = [];
-    if ($villaNameQuery !== '') { $sql .= " AND (p.title LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))"; $params[]='%'.$villaNameQuery.'%';$params[]=$locale;$params[]='%'.$villaNameQuery.'%'; }
+    if ($vehicleNameQuery !== '') { $sql .= " AND (p.title LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))"; $params[]='%'.$vehicleNameQuery.'%';$params[]=$locale;$params[]='%'.$vehicleNameQuery.'%'; }
     if ($guests > 0) { $sql .= ' AND p.max_guests >= ?'; $params[]=$guests; }
     if ($categoryId > 0) { $sql .= ' AND p.category_id = ?'; $params[]=$categoryId; }
     if ($minPrice > 0) { $sql .= ' AND p.base_nightly_price >= ?'; $params[]=$minPrice; }
@@ -616,21 +616,16 @@ $router->get('/api/villas/suggest', static function (): void {
     $pdo = Database::connection();
     $locale=Translator::locale();
     $like = '%' . $term . '%';
-    $stmt = $pdo->prepare("SELECT p.id,p.title,p.slug,p.city,p.district,p.base_nightly_price,p.max_guests,
+    $stmt = $pdo->prepare("SELECT p.id,p.title,p.slug,p.base_nightly_price,p.max_guests,
         (SELECT pm.file_path FROM property_media pm WHERE pm.property_id=p.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image
         FROM properties p
         WHERE p.status='published'
-          AND (p.title LIKE ? OR p.district LIKE ? OR p.city LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))
+          AND (p.title LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))
         ORDER BY
-          CASE
-            WHEN p.district LIKE ? THEN 0
-            WHEN p.city LIKE ? THEN 1
-            WHEN p.title LIKE ? THEN 2
-            ELSE 3
-          END,
+          CASE WHEN p.title LIKE ? THEN 0 ELSE 1 END,
           p.title ASC,p.id ASC
         LIMIT 15");
-    $stmt->execute([$like,$like,$like,$locale,$like,$like,$like,$like]);
+    $stmt->execute([$like,$locale,$like,$like]);
     $suggestions=\App\Core\ContentTranslator::apply($pdo,$stmt->fetchAll(PDO::FETCH_ASSOC),'property',$locale);
     $items = [];
     foreach ($suggestions as $property) {
@@ -642,8 +637,6 @@ $router->get('/api/villas/suggest', static function (): void {
             'title' => (string)$property['title'],
             'url' => app_url('/villa/' . rawurlencode((string)$property['slug'])),
             'image' => $image,
-            'city' => (string)($property['city'] ?? ''),
-            'district' => (string)($property['district'] ?? ''),
             'price' => (int)($property['base_nightly_price'] ?? 0),
             'guests' => (int)($property['max_guests'] ?? 0),
         ];
