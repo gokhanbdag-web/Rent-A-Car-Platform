@@ -64,3 +64,5 @@ Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial 
 - Removed unreachable inherited demo-vendor and Villa homepage-template installer branches, selected the editable clean homepage, and removed obsolete listing geographic JavaScript. Historical migrations and homepage destination components remain pending; CI verification pending.
 
 - Stage 1: homepage no longer queries geographic destination listings or live destination counts. Remaining destination widgets and inherited demo CMS content pending. CI verification pending.
+
+- Replaced desktop and mobile homepage geographic search inputs with vehicle name search. Remaining legacy destination widgets and seeded CMS content pending. CI verification pending.
