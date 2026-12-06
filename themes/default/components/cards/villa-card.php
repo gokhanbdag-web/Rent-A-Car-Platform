@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Default villa listing card.
+ * Legacy listing card pending fleet-model integration.
  * All visual markup is theme-owned; callers provide prepared data only.
  *
  * Expected variables: $p, $cardImages, $isCardFavorite, $filters, $user.
@@ -24,7 +24,7 @@ $cardReturnTo = (string)($_SERVER['REQUEST_URI'] ?? '/konaklamalar');
         <?php if ((int)($p['booking_count'] ?? 0) > 0): ?>
             <span class="stay-badge"><?= e(villa_ui('Çok tercih edilen')) ?></span>
         <?php endif; ?>
-        <div class="card-action-buttons" aria-label="<?= e(villa_ui('Villa işlemleri')) ?>">
+        <div class="card-action-buttons" aria-label="<?= e(villa_ui('Araç işlemleri')) ?>">
             <?php if (($user['role'] ?? '') === 'customer'): ?>
                 <form class="card-favorite-form js-favorite-form" method="post" action="<?= e(app_url('/favorites/toggle')) ?>">
                     <?= csrf_field() ?>
@@ -58,7 +58,7 @@ $cardReturnTo = (string)($_SERVER['REQUEST_URI'] ?? '/konaklamalar');
     </div>
     <a class="stay-content" href="<?= e(app_url('/villa/' . rawurlencode((string)$p['slug']) . (!empty($filters['check_in']) && !empty($filters['check_out']) ? '?' . http_build_query(['check_in' => $filters['check_in'], 'check_out' => $filters['check_out']]) : ''))) ?>">
         <h3><?= e($p['title']) ?></h3>
-        <div class="meta"><?= e(trim(($p['district'] ?? '') . ', ' . ($p['city'] ?? '') . ', ' . ($p['country'] ?? ''))) ?> · <?= (int)$p['max_guests'] ?> <?= e(villa_ui('misafir')) ?></div>
+        <div class="meta"><?= (int)$p['max_guests'] ?> <?= e(villa_ui('kişi')) ?></div>
         <div class="card-bottom-row">
             <div class="price"><strong><?= e(number_format((float)$p['base_nightly_price'], 0, ',', '.')) ?> <?= e($p['currency']) ?></strong> <span><?= e(villa_ui('/ gece')) ?></span></div>
             <div class="rating-line">

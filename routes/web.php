@@ -2367,7 +2367,6 @@ $router->get('/admin/navigation', static function (): void {
     $systemPages=[
         ['label'=>'Ana Sayfa','url'=>'/'],
         ['label'=>'Konaklamalar','url'=>'/konaklamalar'],
-        ['label'=>'Destinasyonlar','url'=>'/destinasyonlar'],
         ['label'=>'Blog Arşivi','url'=>'/blog'],
         ['label'=>'Giriş Yap','url'=>'/login'],
         ['label'=>'Favorilerim','url'=>'/favorites'],

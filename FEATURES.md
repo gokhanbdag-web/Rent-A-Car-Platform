@@ -74,3 +74,5 @@ Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial 
 - Stage 1: retired public geographic destination listing query; legacy destination URLs redirect to the catalog. Core and database checks on previous commit f407c67 all passed. New commit CI pending. Legacy geographic templates, property model and booking dependencies still require conversion.
 
 - Stage 1: replaced inherited default site branding, catalog and email/SEO copy with rental wording; retired Mediterranean holiday homepage seeds. Updated both theme manifests and shared header/render branding defaults. Existing database overrides and legacy property runtime remain pending; CI pending. Previous commit 4d07bdb passed four CI checks.
+
+- Stage 1: removed destination and holiday concept controls from the homepage design registry, filtered retired sections from stored designs, hid retired homepage sections in admin, removed geographic details from shared legacy cards, and removed the destination navigation suggestion. Existing listing prices retain nightly labels until actual fleet billing is integrated. Previous commit a4719e4 passed all four CI checks; current CI pending.
