@@ -62,7 +62,8 @@ final class Installer
     {
         if (self::isInstalled()) throw new \RuntimeException('The application is already installed.');
         $mode = (string)($input['mode'] ?? '');
-        $installDemo = (string)($input['install_demo'] ?? '') === '1';
+        // Rental demo is not available until the fleet storefront is implemented.
+        $installDemo = false;
         if (!in_array($mode, ['single_vendor', 'multi_vendor'], true)) throw new \InvalidArgumentException('Invalid business model.');
         $username = trim((string)($input['admin_username'] ?? ''));
         $email = filter_var(trim((string)($input['admin_email'] ?? '')), FILTER_VALIDATE_EMAIL);

@@ -56,3 +56,5 @@ Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial 
 - Stage 1 partial: retired standalone admin geographic location CRUD/import and bulk property geocoding endpoints; retained shared address lookup and legacy schema until dependent vehicle catalog conversion. Remaining menu, demo, branding and public geographic filters pending.
 
 - Removed retired location menu entries from shared admin shell and replaced visible admin/installer brand strings. Legacy demo data, templates and public geographic filters still pending; no destructive data migration applied.
+
+- Stage 1: installer now forces clean installation and no longer offers the inherited Villa demo option. Rental demo, remaining seeded CMS content and geographic storefront filters remain pending. CI verification pending.
