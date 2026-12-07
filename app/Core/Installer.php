@@ -112,6 +112,7 @@ final class Installer
             $pdo->exec('DELETE FROM navigation_items');
             $pdo->exec('DELETE FROM blog_posts');
             $pdo->exec('DELETE FROM properties');
+            $pdo->exec("DELETE FROM users WHERE email LIKE 'demo-reviewer-%@demo.invalid' AND password_hash='!DEMO_ACCOUNT_DISABLED!'");
             // Every installation must have an editable CMS homepage record, including
             // installations without sample properties. Never delete real CMS pages.
             {
@@ -122,6 +123,9 @@ final class Installer
                     $add=$pdo->prepare("INSERT INTO cms_pages(language_code,title,slug,content,status,meta_title,meta_description) VALUES('en','Home','home','','published','Home | Rent a Car','Explore rental vehicles')");
                     $add->execute();
                     $homeId=(int)$pdo->lastInsertId();
+                } else {
+                    $resetHome=$pdo->prepare("UPDATE cms_pages SET title='Home', content='', meta_title='Home | Rent a Car', meta_description='Explore rental vehicles' WHERE id=?");
+                    $resetHome->execute([$homeId]);
                 }
             }
 

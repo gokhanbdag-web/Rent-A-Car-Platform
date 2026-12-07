@@ -62,3 +62,23 @@ Commercial release gates: see DEVELOPMENT_ROADMAP.md. All additional commercial 
 - Removed geographic request parameters and SQL predicates from the legacy public listing route, and removed its five geographic form controls. Rebranded route-level fallback site name and updater user agent. Homepage destination widgets, legacy scripts and seeded CMS content remain pending. CI verification pending.
 
 - Removed unreachable inherited demo-vendor and Villa homepage-template installer branches, selected the editable clean homepage, and removed obsolete listing geographic JavaScript. Historical migrations and homepage destination components remain pending; CI verification pending.
+
+- Stage 1: homepage no longer queries geographic destination listings or live destination counts. Remaining destination widgets and inherited demo CMS content pending. CI verification pending.
+
+- Replaced desktop and mobile homepage geographic search inputs with vehicle name search. Remaining legacy destination widgets and seeded CMS content pending. CI verification pending.
+
+- Stage 1 homepage cleanup: removed legacy destination, holiday style and gallery sections where rendered as standalone blocks; updated rental-facing default copy and reset the inherited English homepage CMS content on fresh installation. Legacy property schema, shared card components and other inherited seed migrations remain pending conversion; CI pending.
+
+- Stage 1: retired eight seed-only villa demonstration migrations without changing migration identifiers; retained review schema migration but removed demo reviewer and review inserts. Fresh installer removes inherited disabled demo reviewer accounts. Existing upgraded databases are not bulk-purged by these changes. Remaining legacy schema and runtime features pending conversion; CI pending.
+
+- Stage 1: retired public geographic destination listing query; legacy destination URLs redirect to the catalog. Core and database checks on previous commit f407c67 all passed. New commit CI pending. Legacy geographic templates, property model and booking dependencies still require conversion.
+
+- Stage 1: replaced inherited default site branding, catalog and email/SEO copy with rental wording; retired Mediterranean holiday homepage seeds. Updated both theme manifests and shared header/render branding defaults. Existing database overrides and legacy property runtime remain pending; CI pending. Previous commit 4d07bdb passed four CI checks.
+
+- Stage 1: removed destination and holiday concept controls from the homepage design registry, filtered retired sections from stored designs, hid retired homepage sections in admin, removed geographic details from shared legacy cards, and removed the destination navigation suggestion. Existing listing prices retain nightly labels until actual fleet billing is integrated. Previous commit a4719e4 passed all four CI checks; current CI pending.
+
+- Stage 1: removed geographic matching and location fields from the legacy catalog suggestion endpoint, removed obsolete listing location autocomplete script, and updated public catalog labels for rental use. Kept legacy URL and price units for compatibility until fleet integration. Previous commit 7f09834 passed all four CI checks; new checks pending.
+
+- Stage 1: removed remaining homepage country query and inherited stock-photo defaults; replaced guest-age selection with passenger count on desktop and mobile, updated pickup/return labels, and added a homepage scope regression test to CI. Legacy catalog capacity fields still use property schema; fleet integration pending. Previous commit a47ec1e passed four checks.
+
+- Stage 1: fixed homepage regression test failure by removing orphaned geographic autocomplete and guest-age scripts and remaining stock-photo CSS fallback. All static prohibited markers verified absent before commit. New CI pending; previous commit database passed but core failed.

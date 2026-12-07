@@ -397,13 +397,11 @@ function villa_render_homepage(string $locale, ?array $preview = null): void {
     $content=villa_site_content($pdo,$locale);
     villa_perf_mark('home:navigation_loaded');
     $navigation=villa_navigation_tree($pdo,'header',$locale);$footerNavigation=villa_navigation_tree($pdo,'footer',$locale);
-    villa_perf_mark('home:destinations_query');
-    $destinations=$pdo->query("SELECT l.id AS id,l.id AS location_id,l.name AS name,l.name AS city,COUNT(DISTINCT p.id) AS property_count,(SELECT pm.file_path FROM property_media pm JOIN properties p2 ON p2.id=pm.property_id WHERE p2.status='published' AND p2.location_city_id=l.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image FROM locations l JOIN locations c ON c.id=l.parent_id AND c.location_type='country' AND c.is_active=1 JOIN properties p ON p.status='published' AND p.location_city_id=l.id WHERE l.location_type='city' AND l.is_active=1 GROUP BY l.id,l.name,l.sort_order ORDER BY property_count DESC,l.sort_order,l.name LIMIT 6")->fetchAll(PDO::FETCH_ASSOC);
-     $destinations=\App\Core\ContentTranslator::apply($pdo,$destinations,'location',$locale);foreach($destinations as &$destination){$destination['city']=$destination['name'];}unset($destination);
+    $destinations=[];
     $homepageStatsSettings=ThemeManager::homepageStatsSettings();
     $homepageStatsLive=$pdo->query("SELECT
         (SELECT COUNT(*) FROM properties WHERE status='published') AS villas,
-        (SELECT COUNT(DISTINCT l.id) FROM locations l JOIN locations c ON c.id=l.parent_id AND c.location_type='country' AND c.is_active=1 JOIN properties p ON p.location_city_id=l.id AND p.status='published' WHERE l.location_type='city' AND l.is_active=1) AS destinations,
+        0 AS destinations,
         (SELECT COUNT(*) FROM users WHERE role='customer' AND status='active') AS customers,
         (SELECT COUNT(*) FROM reviews WHERE status='approved') AS reviews")->fetch(PDO::FETCH_ASSOC) ?: [];
     $homepageStats=[];
@@ -478,9 +476,7 @@ function villa_render_homepage(string $locale, ?array $preview = null): void {
     $blogPosts=$pdo->query("SELECT id,title,slug,excerpt,featured_image,published_at FROM blog_posts WHERE status='published' AND (published_at IS NULL OR published_at<=NOW()) ORDER BY COALESCE(published_at,created_at) DESC,id DESC LIMIT 12")->fetchAll(PDO::FETCH_ASSOC);
      $blogPosts=\App\Core\ContentTranslator::apply($pdo,$blogPosts,'blog_post',$locale);
     $homeSections=[];foreach($pdo->query('SELECT * FROM homepage_sections ORDER BY sort_order,id')->fetchAll() as $section){$homeSections[$section['section_key']]=$section;}
-    villa_perf_mark('home:countries_query');
-    $locationCountries=$pdo->query("SELECT id,name FROM locations WHERE location_type='country' AND is_active=1 ORDER BY sort_order,name")->fetchAll();
-     $locationCountries=\App\Core\ContentTranslator::apply($pdo,$locationCountries,'location',$locale);
+    $locationCountries=[];
      villa_perf_mark('home:theme_render');
     $demoHomepageEnabled=(string)($pdo->query("SELECT setting_value FROM settings WHERE setting_key='app.demo_enabled' LIMIT 1")->fetchColumn() ?: '1')!=='0';
     $pageLayout=null;
@@ -544,7 +540,7 @@ $router->get('/konaklamalar', static function (): void {
     $footerNavigation = villa_navigation_tree($pdo,'footer',$locale);
     $categories = $pdo->query('SELECT id,name,slug FROM property_categories WHERE is_active=1 ORDER BY sort_order,name')->fetchAll();
      $categories=\App\Core\ContentTranslator::apply($pdo,$categories,'property_category',$locale);
-    $villaNameQuery=mb_substr(trim((string)($_GET['q']??'')),0,120);
+    $vehicleNameQuery=mb_substr(trim((string)($_GET['q']??'')),0,120);
     $guests = max(0,(int)($_GET['guests'] ?? 0));
     $categoryId = max(0,(int)($_GET['category'] ?? 0));
     $minPrice = max(0,(float)($_GET['min_price'] ?? 0));
@@ -568,10 +564,10 @@ $router->get('/konaklamalar', static function (): void {
     }
     if (!$dateRangeValid) { $checkInDate = ''; $checkOutDate = ''; }
     $sort = in_array($_GET['sort'] ?? '', ['price_asc','price_desc'], true) ? $_GET['sort'] : 'newest';
-    $filters = ['q'=>$villaNameQuery, 'guests' => $guests, 'category' => $categoryId, 'min_price'=>$minPrice, 'max_price'=>$maxPrice, 'sort'=>$sort,'check_in'=>$checkInDate,'check_out'=>$checkOutDate];
+    $filters = ['q'=>$vehicleNameQuery, 'guests' => $guests, 'category' => $categoryId, 'min_price'=>$minPrice, 'max_price'=>$maxPrice, 'sort'=>$sort,'check_in'=>$checkInDate,'check_out'=>$checkOutDate];
     $sql = "SELECT p.*, (SELECT pm.file_path FROM property_media pm WHERE pm.property_id=p.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image,(SELECT COUNT(*) FROM bookings b WHERE b.property_id=p.id AND b.status NOT IN ('cancelled','rejected')) AS booking_count,(SELECT AVG(r.rating) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_average,(SELECT COUNT(*) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_count FROM properties p WHERE p.status='published'";
     $params = [];
-    if ($villaNameQuery !== '') { $sql .= " AND (p.title LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))"; $params[]='%'.$villaNameQuery.'%';$params[]=$locale;$params[]='%'.$villaNameQuery.'%'; }
+    if ($vehicleNameQuery !== '') { $sql .= " AND (p.title LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))"; $params[]='%'.$vehicleNameQuery.'%';$params[]=$locale;$params[]='%'.$vehicleNameQuery.'%'; }
     if ($guests > 0) { $sql .= ' AND p.max_guests >= ?'; $params[]=$guests; }
     if ($categoryId > 0) { $sql .= ' AND p.category_id = ?'; $params[]=$categoryId; }
     if ($minPrice > 0) { $sql .= ' AND p.base_nightly_price >= ?'; $params[]=$minPrice; }
@@ -601,15 +597,9 @@ $router->get('/konaklamalar', static function (): void {
 });
 
 $router->get('/destinasyonlar', static function (): void {
-    $pdo=Database::connection();$user=Auth::user();$locale=Translator::locale();
-    $content=villa_site_content($pdo,$locale);
-    $navigation=villa_navigation_tree($pdo,'header',$locale);$footerNavigation=villa_navigation_tree($pdo,'footer',$locale);
-    $destinationsSql = "SELECT l.id AS location_id,l.name AS city,COUNT(DISTINCT p.id) AS property_count,(SELECT pm.file_path FROM property_media pm JOIN properties p2 ON p2.id=pm.property_id WHERE p2.status='published' AND p2.location_city_id=l.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image FROM locations l JOIN properties p ON p.location_city_id=l.id AND p.status='published' WHERE l.location_type='city' AND l.is_active=1 GROUP BY l.id,l.name,l.sort_order ORDER BY property_count DESC,l.sort_order,l.name";
-    $destinations = \App\Core\ContentTranslator::apply($pdo,$pdo->query($destinationsSql)->fetchAll(),'location',$locale);
-    
-    $mode=(string)($pdo->query("SELECT setting_value FROM settings WHERE setting_key='app.mode' LIMIT 1")->fetchColumn() ?: 'single_vendor');
-    $user=Auth::user();
-    ThemeManager::render('destinations.php', get_defined_vars());
+    // Preserve old inbound links without exposing geographic listings.
+    header('Location: /konaklamalar', true, 301);
+    exit;
 });
 
 $router->get('/api/villas/suggest', static function (): void {
@@ -624,21 +614,16 @@ $router->get('/api/villas/suggest', static function (): void {
     $pdo = Database::connection();
     $locale=Translator::locale();
     $like = '%' . $term . '%';
-    $stmt = $pdo->prepare("SELECT p.id,p.title,p.slug,p.city,p.district,p.base_nightly_price,p.max_guests,
+    $stmt = $pdo->prepare("SELECT p.id,p.title,p.slug,p.base_nightly_price,p.max_guests,
         (SELECT pm.file_path FROM property_media pm WHERE pm.property_id=p.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image
         FROM properties p
         WHERE p.status='published'
-          AND (p.title LIKE ? OR p.district LIKE ? OR p.city LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))
+          AND (p.title LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))
         ORDER BY
-          CASE
-            WHEN p.district LIKE ? THEN 0
-            WHEN p.city LIKE ? THEN 1
-            WHEN p.title LIKE ? THEN 2
-            ELSE 3
-          END,
+          CASE WHEN p.title LIKE ? THEN 0 ELSE 1 END,
           p.title ASC,p.id ASC
         LIMIT 15");
-    $stmt->execute([$like,$like,$like,$locale,$like,$like,$like,$like]);
+    $stmt->execute([$like,$locale,$like,$like]);
     $suggestions=\App\Core\ContentTranslator::apply($pdo,$stmt->fetchAll(PDO::FETCH_ASSOC),'property',$locale);
     $items = [];
     foreach ($suggestions as $property) {
@@ -650,8 +635,6 @@ $router->get('/api/villas/suggest', static function (): void {
             'title' => (string)$property['title'],
             'url' => app_url('/villa/' . rawurlencode((string)$property['slug'])),
             'image' => $image,
-            'city' => (string)($property['city'] ?? ''),
-            'district' => (string)($property['district'] ?? ''),
             'price' => (int)($property['base_nightly_price'] ?? 0),
             'guests' => (int)($property['max_guests'] ?? 0),
         ];
@@ -2375,7 +2358,6 @@ $router->get('/admin/navigation', static function (): void {
     $systemPages=[
         ['label'=>'Ana Sayfa','url'=>'/'],
         ['label'=>'Konaklamalar','url'=>'/konaklamalar'],
-        ['label'=>'Destinasyonlar','url'=>'/destinasyonlar'],
         ['label'=>'Blog Arşivi','url'=>'/blog'],
         ['label'=>'Giriş Yap','url'=>'/login'],
         ['label'=>'Favorilerim','url'=>'/favorites'],

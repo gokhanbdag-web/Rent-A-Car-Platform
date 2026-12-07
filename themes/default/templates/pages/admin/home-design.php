@@ -3,42 +3,36 @@ declare(strict_types=1);
 use App\Core\HomepageDesign;
 
 $defaults=[
-    'home_eyebrow'=>'MAKE YOUR HOLIDAY SPECIAL',
-    'home_title'=>'Your dream holiday awaits',
-    'home_subtitle'=>'Discover beautiful holiday villas.',
-    'home_mobile_search_button'=>'Find villas',
-    'home_properties_link'=>'All properties',
+    'home_eyebrow'=>'FIND YOUR NEXT RENTAL',
+    'home_title'=>'Find your next rental vehicle',
+    'home_subtitle'=>'Explore available rental vehicles.',
+    'home_mobile_search_button'=>'Find vehicles',
+    'home_properties_link'=>'All vehicles',
     'home_latest_eyebrow'=>'NEW ARRIVALS',
-    'home_latest_title'=>'Latest villas',
-    'home_latest_link'=>'View all villas ↗',
-    'home_concepts_eyebrow'=>'EXPLORE YOUR HOLIDAY',
-    'home_concepts_title'=>'Find your holiday style',
-    'home_host_cta'=>'Become a host',
-    'home_host_banner_image'=>'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85',
+    'home_latest_title'=>'Latest vehicles',
+    'home_latest_link'=>'View all vehicles ↗',
+    'home_host_cta'=>'Become a rental partner',
+    'home_host_banner_image'=>'',
     'home_reviews_eyebrow'=>'GUEST EXPERIENCES',
-    'home_reviews_title'=>'Guest experiences',
+    'home_reviews_title'=>'Customer experiences',
     'home_stats_eyebrow'=>'BY THE NUMBERS',
     'home_stats_title'=>'Book with confidence',
-    'home_stats_subtitle'=>'Explore our villas, destinations and guest experiences.',
-    'home_regions_eyebrow'=>'START EXPLORING',
-    'home_destinations_link'=>'All destinations',
+    'home_stats_subtitle'=>'Explore our fleet and customer experiences.',
 ];
 $allowedFields=array_merge(...array_values(array_map('array_keys',HomepageDesign::fields())));
 $defaults=array_replace($defaults,array_intersect_key($content,array_flip($allowedFields)));
 $defaults['hero_image']=($brand['hero_background_image_url']??'') ?: ($homeSections['hero']['image_url']??'');
-$defaults['featured_title']=$homeSections['featured']['title']??'Featured places to stay';
-$defaults['featured_subtitle']=$homeSections['featured']['subtitle']??'Unique holiday homes worth discovering.';
+$defaults['featured_title']=$homeSections['featured']['title']??'Featured vehicles';
+$defaults['featured_subtitle']=$homeSections['featured']['subtitle']??'Explore our rental fleet.';
 foreach (['title','eyebrow','description'] as $field) $defaults['banner_'.$field]=$banner[$field]??'';
 $defaults['banner_image']=$brand['family_banner_url']??'';
-$defaults['home_host_title']=$content['home_host_title']??$homeSections['hosts']['title']??'Share your villa with travelers';
-$defaults['home_host_subtitle']=$content['home_host_subtitle']??$homeSections['hosts']['subtitle']??'List your property, manage availability and welcome new guests.';
-$defaults['home_regions_title']=$content['home_regions_title']??$homeSections['destinations']['title']??'Popular destinations';
-$defaults['home_regions_subtitle']=$content['home_regions_subtitle']??$homeSections['destinations']['subtitle']??'Find your perfect stay in beautiful holiday destinations.';
+$defaults['home_host_title']=$content['home_host_title']??$homeSections['hosts']['title']??'Offer vehicles for rent';
+$defaults['home_host_subtitle']=$content['home_host_subtitle']??$homeSections['hosts']['subtitle']??'List vehicles and manage availability.';
 $fields=HomepageDesign::fields();
 $sections=HomepageDesign::SECTIONS;
 $orders=[];
 foreach ($sections as $key=>[$label,$order]) {
-    $orders[$key]=$design[$key]['order']??(in_array($key,['banner','destinations'],true)?$order:($homeSections[$key]['sort_order']??$order));
+    $orders[$key]=$design[$key]['order']??(in_array($key,['banner'],true)?$order:($homeSections[$key]['sort_order']??$order));
 }
 uksort($sections,static fn($a,$b)=>$orders[$a]<=>$orders[$b]);
 ?>
@@ -54,12 +48,12 @@ uksort($sections,static fn($a,$b)=>$orders[$a]<=>$orders[$b]);
 <div class="toolbar"><button type="submit"><?= e(villa_ui('Save homepage')) ?></button><button type="submit" id="home-preview" formaction="<?= e(app_url('/homepage-design-preview')) ?>" formtarget="homepage-preview"><?= e(villa_ui('Update preview')) ?></button><a href="<?= e(app_url('/admin/pages?lang='.rawurlencode($locale))) ?>"><?= e(villa_ui('Back to pages')) ?></a></div>
 <p><?= e(villa_ui('Select a section in the preview to edit its fields.')) ?></p><div class="workspace"><div>
 <?php foreach($sections as $key=>[$label,$order]):
-    $baseSection=in_array($key,['hero','featured','hosts','destinations'],true);
+    $baseSection=in_array($key,['hero','featured','hosts'],true);
     $visible=($key==='featured'||$key==='banner'||(bool)($homeSections[$key]['is_active']??true)) && (!$baseSection || ($demo && empty($genericLayout['rows'])));
     $settings=$design[$key]??[]; ?>
 <details data-section="<?= e($key) ?>"><summary><?= e(villa_ui($label)) ?></summary>
 <label><input type="checkbox" data-field="visible" data-default="<?= $visible?1:0 ?>" <?= ($settings['visible']??$visible)?'checked':'' ?>> <?= e(villa_ui('Visible')) ?></label>
-<label><?= e(villa_ui('Order')) ?> <input type="number" min="0" max="2147483647" required data-field="order" data-default="<?= (int)(in_array($key,['banner','destinations'],true)?$order:($homeSections[$key]['sort_order']??$order)) ?>" value="<?= (int)$orders[$key] ?>"></label>
+<label><?= e(villa_ui('Order')) ?> <input type="number" min="0" max="2147483647" required data-field="order" data-default="<?= (int)(in_array($key,['banner'],true)?$order:($homeSections[$key]['sort_order']??$order)) ?>" value="<?= (int)$orders[$key] ?>"></label>
 <?php foreach($fields[$key] as $field=>$fieldLabel): ?><label><?= e(villa_ui($fieldLabel)) ?><textarea rows="2" data-field="<?= e($field) ?>"><?= e($settings[$field]??$defaults[$field]??'') ?></textarea></label><?php endforeach; ?>
 <button type="button" data-move="-1"><?= e(villa_ui('Move up')) ?></button> <button type="button" data-move="1"><?= e(villa_ui('Move down')) ?></button> <button type="button" data-reset><?= e(villa_ui('Restore theme defaults')) ?></button></details>
 <?php endforeach; ?></div><iframe name="homepage-preview" title="<?= e(villa_ui('Homepage preview')) ?>" sandbox="allow-scripts"></iframe></div></form></main>

@@ -13,6 +13,7 @@ jobs:
         run: |
           php tests/rental-core.php
           php tests/rental-calendar-scope.php
+          php tests/rental-homepage-scope.php
   database:
     runs-on: ubuntu-latest
     services:
