@@ -113,11 +113,15 @@ final class RentalOperations
             $s=$this->pdo->prepare('SELECT pickup_odometer,return_odometer,assessment FROM rental_mileage_assessments WHERE reservation_id=? FOR UPDATE');$s->execute([$r['id']]);$old=$s->fetch(PDO::FETCH_ASSOC);
             if($old){
                 if((int)$old['pickup_odometer']!==$pickup||(int)$old['return_odometer']!==$return)throw new DomainException('Mileage already assessed. Review manually.');
-                return json_decode($old['assessment'],true,512,JSON_THROW_ON_ERROR);
+                $assessment=json_decode($old['assessment'],true,512,JSON_THROW_ON_ERROR);
+                ksort($assessment);
+                return $assessment;
             }
             $quote=(new RentalQuoteStore($this->pdo))->latest((int)$r['id'],true);
             if(!$quote)throw new DomainException('No frozen mileage tariff.');
             $assessment=RentalMileage::calculate($quote,$pickup,$return);
+            // MySQL JSON object key order is not stable across persistence.
+            ksort($assessment);
             $s=$this->pdo->prepare('INSERT INTO rental_mileage_assessments(reservation_id,pickup_odometer,return_odometer,assessment,created_at) VALUES (?,?,?,?,UTC_TIMESTAMP())');$s->execute([$r['id'],$pickup,$return,json_encode($assessment,JSON_THROW_ON_ERROR)]);
             return $assessment;
         });
