@@ -1,0 +1,76 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+use PDO;
+use DateTimeImmutable;
+use InvalidArgumentException;
+
+final class VehicleCatalog
+{
+    public function __construct(private PDO $pdo) {}
+
+    public static function filters(array $input): array
+    {
+        $text = static fn(string $key): string => is_string($input[$key] ?? null) ? mb_substr(trim($input[$key]), 0, 120) : '';
+        $pickup = $text('check_in');
+        $return = $text('check_out');
+        if ($pickup !== '' || $return !== '') {
+            $a = DateTimeImmutable::createFromFormat('!Y-m-d', $pickup);
+            $z = DateTimeImmutable::createFromFormat('!Y-m-d', $return);
+            if (!$a || !$z || $a->format('Y-m-d') !== $pickup || $z->format('Y-m-d') !== $return || $a < new DateTimeImmutable('today') || $z <= $a) {
+                throw new InvalidArgumentException('Choose a valid pickup and return date.');
+            }
+        }
+        $sort = $text('sort');
+        return [
+            'q' => $text('q'), 'segment' => $text('segment'), 'transmission' => $text('transmission'),
+            'fuel_type' => $text('fuel_type'), 'guests' => min(255, max(0, (int)$text('guests'))),
+            'check_in' => $pickup, 'check_out' => $return,
+            'sort' => in_array($sort, ['price_asc','price_desc'], true) ? $sort : 'newest',
+        ];
+    }
+
+    public function search(array $filters, int $page = 1, int $limit = 12): array
+    {
+        $limit = max(1, min(50, $limit));
+        $params = [];
+        $unit = "u.vehicle_model_id=v.id AND u.status='active'";
+        if ($filters['check_in'] !== '') {
+            // Calendar dates are midnight boundaries. Final time-based allocation is checked at checkout.
+            $unit .= " AND NOT EXISTS (SELECT 1 FROM rental_allocations a WHERE a.fleet_unit_id=u.id AND a.status NOT IN ('cancelled','rejected','expired','released','completed') AND a.pickup_at < ? AND a.return_at > ?)";
+            $params[] = $filters['check_out'].' 00:00:00';
+            $params[] = $filters['check_in'].' 00:00:00';
+        }
+        $where = "v.status='published' AND EXISTS (SELECT 1 FROM fleet_units u WHERE ".$unit.")";
+        if ($filters['q'] !== '') {
+            $where .= " AND CONCAT_WS(' ',v.make,v.model,v.model_year) LIKE ?";
+            $params[] = '%'.$filters['q'].'%';
+        }
+        foreach (['segment','transmission','fuel_type'] as $field) {
+            if ($filters[$field] !== '') {
+                $where .= ' AND v.'.$field.'=?';
+                $params[] = $filters[$field];
+            }
+        }
+        if ($filters['guests'] > 0) {
+            $where .= ' AND v.seats>=?';
+            $params[] = $filters['guests'];
+        }
+        $count = $this->pdo->prepare('SELECT COUNT(*) FROM vehicle_models v WHERE '.$where);
+        $count->execute($params);
+        $total = (int)$count->fetchColumn();
+        $pages = max(1, (int)ceil($total/$limit));
+        $page = min($pages, max(1, $page));
+        $order = match ($filters['sort']) {
+            'price_asc' => 'v.currency,v.daily_rate ASC,v.id DESC',
+            'price_desc' => 'v.currency,v.daily_rate DESC,v.id DESC',
+            default => 'v.id DESC',
+        };
+        $sql = 'SELECT v.id,v.make,v.model,v.model_year,v.segment,v.transmission,v.fuel_type,v.seats,v.daily_rate,v.currency FROM vehicle_models v WHERE '.$where.' ORDER BY '.$order.' LIMIT '.$limit.' OFFSET '.(($page-1)*$limit);
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return ['items'=>$stmt->fetchAll(PDO::FETCH_ASSOC),'total'=>$total,'pages'=>$pages,'page'=>$page];
+    }
+}

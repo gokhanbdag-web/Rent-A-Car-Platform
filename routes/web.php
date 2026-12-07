@@ -400,7 +400,7 @@ function villa_render_homepage(string $locale, ?array $preview = null): void {
     $destinations=[];
     $homepageStatsSettings=ThemeManager::homepageStatsSettings();
     $homepageStatsLive=$pdo->query("SELECT
-        (SELECT COUNT(*) FROM properties WHERE status='published') AS villas,
+        (SELECT COUNT(*) FROM vehicle_models WHERE status='published') AS villas,
         0 AS destinations,
         (SELECT COUNT(*) FROM users WHERE role='customer' AND status='active') AS customers,
         (SELECT COUNT(*) FROM reviews WHERE status='approved') AS reviews")->fetch(PDO::FETCH_ASSOC) ?: [];
@@ -409,12 +409,8 @@ function villa_render_homepage(string $locale, ?array $preview = null): void {
         $homepageStats[$statKey] = $homepageStatsSettings[$statKey] ?? (int)($homepageStatsLive[$statKey] ?? 0);
     }
     villa_perf_mark('home:featured_query');
-    $featuredProperties=$pdo->query("SELECT p.*,(SELECT pm.file_path FROM property_media pm WHERE pm.property_id=p.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image,(SELECT COUNT(*) FROM bookings b WHERE b.property_id=p.id AND b.status NOT IN ('cancelled','rejected')) AS booking_count,(SELECT AVG(r.rating) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_average,(SELECT COUNT(*) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_count FROM properties p WHERE p.status='published' ORDER BY booking_count DESC,p.created_at DESC,p.id DESC LIMIT 9")->fetchAll();
-     $featuredProperties=\App\Core\ContentTranslator::apply($pdo,$featuredProperties,'property',$locale);
-    $featuredCardImages=[];$featuredIds=array_map(static fn(array $p):int=>(int)$p['id'],$featuredProperties);
-    if($featuredIds){$marks=implode(',',array_fill(0,count($featuredIds),'?'));$media=$pdo->prepare("SELECT property_id,file_path FROM property_media WHERE property_id IN ($marks) ORDER BY property_id,is_cover DESC,sort_order,id");$media->execute($featuredIds);foreach($media->fetchAll() as $m){$pid=(int)$m['property_id'];if(count($featuredCardImages[$pid]??[])<4)$featuredCardImages[$pid][]=$m['file_path'];}}
+    $featuredVehicles=(new \App\Core\VehicleCatalog($pdo))->search(\App\Core\VehicleCatalog::filters([]),1,9)['items'];
     $favoritePropertyIds=[];
-    if($user && ($user['role']??'')==='customer' && $featuredIds){$marks=implode(',',array_fill(0,count($featuredIds),'?'));$fav=$pdo->prepare("SELECT property_id FROM favorites WHERE user_id=? AND property_id IN ($marks)");$fav->execute(array_merge([(int)$user['id']],$featuredIds));$favoritePropertyIds=array_map('intval',$fav->fetchAll(PDO::FETCH_COLUMN));}
 
     villa_perf_mark('home:latest_query');
     $latestProperties=$pdo->query("SELECT p.*,(SELECT pm.file_path FROM property_media pm WHERE pm.property_id=p.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image,(SELECT AVG(r.rating) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_average,(SELECT COUNT(*) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_count,(SELECT COUNT(*) FROM bookings b WHERE b.property_id=p.id AND b.status NOT IN ('cancelled','rejected')) AS booking_count FROM properties p WHERE p.status='published' ORDER BY p.id DESC LIMIT 6")->fetchAll();
@@ -530,117 +526,45 @@ $router->post('/admin/pages/home-design',static function () use ($homeEditorRequ
     redirect('/admin/pages/layout?page=home&lang='.rawurlencode($request['locale']).'&saved=1');
 });
 
-$router->get('/konaklamalar', static function (): void {
+$publicVehicleCatalog = static function (): void {
     $pdo = Database::connection();
     $user = Auth::user();
     $locale = Translator::locale();
-    $mode = (string)($pdo->query("SELECT setting_value FROM settings WHERE setting_key='app.mode' LIMIT 1")->fetchColumn() ?: 'single_vendor');
     $content = villa_site_content($pdo,$locale);
     $navigation = villa_navigation_tree($pdo,'header',$locale);
     $footerNavigation = villa_navigation_tree($pdo,'footer',$locale);
-    $categories = $pdo->query('SELECT id,name,slug FROM property_categories WHERE is_active=1 ORDER BY sort_order,name')->fetchAll();
-     $categories=\App\Core\ContentTranslator::apply($pdo,$categories,'property_category',$locale);
-    $vehicleNameQuery=mb_substr(trim((string)($_GET['q']??'')),0,120);
-    $guests = max(0,(int)($_GET['guests'] ?? 0));
-    $categoryId = max(0,(int)($_GET['category'] ?? 0));
-    $minPrice = max(0,(float)($_GET['min_price'] ?? 0));
-    $maxPrice = max(0,(float)($_GET['max_price'] ?? 0));
-    $priceCeiling = (int)$pdo->query("SELECT COALESCE(MAX(base_nightly_price),100000) FROM properties WHERE status='published'")->fetchColumn();
-    $priceCeiling = max(1000,(int)(ceil($priceCeiling / 1000) * 1000));
-    $minPrice = min($minPrice,$priceCeiling);
-    $maxPrice = $maxPrice > 0 ? min($maxPrice,$priceCeiling) : $priceCeiling;
-    if ($minPrice >= $maxPrice) { $minPrice = 0; $maxPrice = $priceCeiling; }
-    $checkInDate = trim((string)($_GET['check_in'] ?? ''));
-    $checkOutDate = trim((string)($_GET['check_out'] ?? ''));
-    $dateRangeValid = false;
-    if ($checkInDate !== '' && $checkOutDate !== '') {
-        $checkInValue = \DateTimeImmutable::createFromFormat('!Y-m-d', $checkInDate);
-        $checkOutValue = \DateTimeImmutable::createFromFormat('!Y-m-d', $checkOutDate);
-        $todayValue = new \DateTimeImmutable('today');
-        $dateRangeValid = $checkInValue && $checkOutValue
-            && $checkInValue->format('Y-m-d') === $checkInDate
-            && $checkOutValue->format('Y-m-d') === $checkOutDate
-            && $checkInValue >= $todayValue && $checkOutValue > $checkInValue;
+    $catalogError = '';
+    try {
+        $filters = \App\Core\VehicleCatalog::filters($_GET);
+        $catalog = (new \App\Core\VehicleCatalog($pdo))->search($filters, max(1,(int)($_GET['page']??1)));
+    } catch (\InvalidArgumentException $e) {
+        http_response_code(422);
+        $catalogError = $e->getMessage();
+        $filters = \App\Core\VehicleCatalog::filters([]);
+        $catalog = ['items'=>[],'total'=>0,'pages'=>1,'page'=>1];
     }
-    if (!$dateRangeValid) { $checkInDate = ''; $checkOutDate = ''; }
-    $sort = in_array($_GET['sort'] ?? '', ['price_asc','price_desc'], true) ? $_GET['sort'] : 'newest';
-    $filters = ['q'=>$vehicleNameQuery, 'guests' => $guests, 'category' => $categoryId, 'min_price'=>$minPrice, 'max_price'=>$maxPrice, 'sort'=>$sort,'check_in'=>$checkInDate,'check_out'=>$checkOutDate];
-    $sql = "SELECT p.*, (SELECT pm.file_path FROM property_media pm WHERE pm.property_id=p.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image,(SELECT COUNT(*) FROM bookings b WHERE b.property_id=p.id AND b.status NOT IN ('cancelled','rejected')) AS booking_count,(SELECT AVG(r.rating) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_average,(SELECT COUNT(*) FROM reviews r WHERE r.property_id=p.id AND r.status='approved') AS rating_count FROM properties p WHERE p.status='published'";
-    $params = [];
-    if ($vehicleNameQuery !== '') { $sql .= " AND (p.title LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))"; $params[]='%'.$vehicleNameQuery.'%';$params[]=$locale;$params[]='%'.$vehicleNameQuery.'%'; }
-    if ($guests > 0) { $sql .= ' AND p.max_guests >= ?'; $params[]=$guests; }
-    if ($categoryId > 0) { $sql .= ' AND p.category_id = ?'; $params[]=$categoryId; }
-    if ($minPrice > 0) { $sql .= ' AND p.base_nightly_price >= ?'; $params[]=$minPrice; }
-    if ($maxPrice > 0) { $sql .= ' AND p.base_nightly_price <= ?'; $params[]=$maxPrice; }
-    if ($dateRangeValid) {
-        // A property is returned only when no booking or blocked calendar rule overlaps any night of the stay.
-        // Checkout is exclusive: a booking ending on check-in day does not conflict.
-        $sql .= " AND NOT EXISTS (SELECT 1 FROM bookings b WHERE b.property_id=p.id AND b.status='confirmed' AND b.check_in < ? AND b.check_out > ?)";
-        $params[] = $checkOutDate; $params[] = $checkInDate;
-        $sql .= " AND NOT EXISTS (SELECT 1 FROM availability a WHERE a.property_id=p.id AND a.status<>'available' AND a.date_from < ? AND a.date_to > ?)";
-        $params[] = $checkOutDate; $params[] = $checkInDate;
-    }
-    $orderBy = $sort === 'price_asc' ? 'p.base_nightly_price ASC' : ($sort === 'price_desc' ? 'p.base_nightly_price DESC' : 'p.created_at DESC,p.id DESC');
-    $countFrom = strpos($sql, ' FROM properties p WHERE ');
-    $countSql = 'SELECT COUNT(*)' . substr($sql, $countFrom);
-    $totalStmt=$pdo->prepare($countSql);$totalStmt->execute($params);$totalProperties=(int)$totalStmt->fetchColumn();
-    $perPage=12;$totalPages=max(1,(int)ceil($totalProperties/$perPage));$currentPage=min($totalPages,max(1,(int)($_GET['page']??1)));
-    $sql .= ' ORDER BY ' . $orderBy . ' LIMIT ' . $perPage . ' OFFSET ' . (($currentPage-1)*$perPage);
-    $stmt=$pdo->prepare($sql); $stmt->execute($params); $properties=$stmt->fetchAll();
-     $properties=\App\Core\ContentTranslator::apply($pdo,$properties,'property',$locale);
-    $listingCardImages=[];$listingIds=array_map(static fn(array $p):int=>(int)$p['id'],$properties);
-    if($listingIds){$marks=implode(',',array_fill(0,count($listingIds),'?'));$media=$pdo->prepare("SELECT property_id,file_path FROM property_media WHERE property_id IN ($marks) ORDER BY property_id,is_cover DESC,sort_order,id");$media->execute($listingIds);foreach($media->fetchAll() as $m){$pid=(int)$m['property_id'];if(count($listingCardImages[$pid]??[])<4)$listingCardImages[$pid][]=$m['file_path'];}}
-    $favoritePropertyIds=[];
-    if($user && ($user['role']??'')==='customer' && $listingIds){$marks=implode(',',array_fill(0,count($listingIds),'?'));$fav=$pdo->prepare("SELECT property_id FROM favorites WHERE user_id=? AND property_id IN ($marks)");$fav->execute(array_merge([(int)$user['id']],$listingIds));$favoritePropertyIds=array_map('intval',$fav->fetchAll(PDO::FETCH_COLUMN));}
+    ThemeManager::render('vehicle-catalog.php', get_defined_vars());
+};
+$router->get('/araclar', $publicVehicleCatalog);
+$router->get('/konaklamalar', $publicVehicleCatalog);
+$router->get('/destinasyonlar', static function (): void { redirect('/araclar'); });
 
-    ThemeManager::render('listing.php', get_defined_vars());
-});
-
-$router->get('/destinasyonlar', static function (): void {
-    // Preserve old inbound links without exposing geographic listings.
-    header('Location: /konaklamalar', true, 301);
-    exit;
-});
-
-$router->get('/api/villas/suggest', static function (): void {
-    $term = trim((string)($_GET['q'] ?? ''));
-    $term = mb_substr($term, 0, 80);
+$vehicleSuggestions = static function (): void {
     header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-store, max-age=0');
-    if ($term === '') {
-        echo json_encode(['items' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        return;
-    }
-    $pdo = Database::connection();
-    $locale=Translator::locale();
-    $like = '%' . $term . '%';
-    $stmt = $pdo->prepare("SELECT p.id,p.title,p.slug,p.base_nightly_price,p.max_guests,
-        (SELECT pm.file_path FROM property_media pm WHERE pm.property_id=p.id ORDER BY pm.is_cover DESC,pm.sort_order,pm.id LIMIT 1) AS cover_image
-        FROM properties p
-        WHERE p.status='published'
-          AND (p.title LIKE ? OR EXISTS (SELECT 1 FROM content_translations ct WHERE ct.entity_type='property' AND ct.entity_id=p.id AND ct.language_code=? AND ct.field_key='title' AND ct.translation_value LIKE ?))
-        ORDER BY
-          CASE WHEN p.title LIKE ? THEN 0 ELSE 1 END,
-          p.title ASC,p.id ASC
-        LIMIT 15");
-    $stmt->execute([$like,$locale,$like,$like]);
-    $suggestions=\App\Core\ContentTranslator::apply($pdo,$stmt->fetchAll(PDO::FETCH_ASSOC),'property',$locale);
+    header('Cache-Control: no-store');
+    $filters = \App\Core\VehicleCatalog::filters(['q'=>$_GET['q']??'']);
     $items = [];
-    foreach ($suggestions as $property) {
-        $image = trim((string)($property['cover_image'] ?? ''));
-        if ($image !== '' && !preg_match('~^https?://~i', $image)) {
-            $image = '/' . ltrim($image, '/');
+    if ($filters['q'] !== '') {
+        $result = (new \App\Core\VehicleCatalog(Database::connection()))->search($filters,1,15);
+        foreach ($result['items'] as $vehicle) {
+            $title = $vehicle['make'].' '.$vehicle['model'];
+            $items[] = ['title'=>$title,'url'=>app_url('/araclar').'?'.http_build_query(['q'=>$title]),'image'=>'','price'=>(float)$vehicle['daily_rate'],'currency'=>$vehicle['currency'],'guests'=>(int)$vehicle['seats']];
         }
-        $items[] = [
-            'title' => (string)$property['title'],
-            'url' => app_url('/villa/' . rawurlencode((string)$property['slug'])),
-            'image' => $image,
-            'price' => (int)($property['base_nightly_price'] ?? 0),
-            'guests' => (int)($property['max_guests'] ?? 0),
-        ];
     }
-    echo json_encode(['items' => $items], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-});
+    echo json_encode(['items'=>$items], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+};
+$router->get('/api/vehicles/suggest', $vehicleSuggestions);
+$router->get('/api/villas/suggest', $vehicleSuggestions);
 
 $router->get('/villa/{slug}', static function (array $params): void {
     $pdo=Database::connection();

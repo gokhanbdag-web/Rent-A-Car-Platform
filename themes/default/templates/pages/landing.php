@@ -762,7 +762,7 @@ $showBase=static fn(string $key): bool => $homeDesign[$key]['visible'] ?? ($base
 })();
 </script><?php endif; ?>
 <div class="hero-inner"><div class="hero-copy" data-villa-overlay-text><span class="eyebrow villa-hero-eyebrow"><?= e($content['home_eyebrow']??'FIND YOUR NEXT RENTAL') ?></span><h1><?= e($content['home_title']??'Find your next rental vehicle') ?></h1><p><?= e($content['home_subtitle']??'Explore vehicles and choose your rental dates.') ?></p></div></div>
-<div class="hero-filter-panel"><form class="search search-enhanced" action="/konaklamalar" method="get" id="homeSearch">
+<div class="hero-filter-panel"><form class="search search-enhanced" action="/araclar" method="get" id="homeSearch">
 <label class="search-field"><span class="search-label">Vehicle</span><input type="search" name="q" placeholder="Search vehicles"></label>
 <div class="search-field date-field"><span class="search-label"><span class="search-icon">↘</span> Pickup</span><button type="button" class="date-display date-picker-trigger" id="checkInDisplay" aria-haspopup="dialog" aria-controls="homeCalendar" aria-expanded="false"><?= e($content['home_calendar_add_date']??'Add dates') ?></button><input type="hidden" name="check_in" id="homeCheckIn" min="<?= e(date('Y-m-d')) ?>" aria-label="<?= e($content['home_search_checkin_label']??'Pickup date') ?>"></div>
 <div class="search-field date-field"><span class="search-label"><span class="search-icon">↗</span> Return</span><button type="button" class="date-display date-picker-trigger" id="checkOutDisplay" aria-haspopup="dialog" aria-controls="homeCalendar" aria-expanded="false"><?= e($content['home_calendar_add_date']??'Add dates') ?></button><input type="hidden" name="check_out" id="homeCheckOut" min="<?= e(date('Y-m-d',strtotime('+1 day'))) ?>" aria-label="<?= e($content['home_search_checkout_label']??'Return date') ?>"></div>
@@ -776,7 +776,7 @@ $showBase=static fn(string $key): bool => $homeDesign[$key]['visible'] ?? ($base
 
 <?php if($showBase('hero')): ?>
 <section class="mobile-premium-search" aria-label="Vehicle search" style="order:<?= $order('hero',1) ?>">
-  <form class="mobile-premium-search__form" action="/konaklamalar" method="get">
+  <form class="mobile-premium-search__form" action="/araclar" method="get">
     <label class="mobile-premium-search__destination"><span>VEHICLE</span><input type="search" name="q" placeholder="Search vehicles"></label>
     <label>
       <span>PICKUP</span>
@@ -796,14 +796,7 @@ $showBase=static fn(string $key): bool => $homeDesign[$key]['visible'] ?? ($base
 
 
 
-<?php if($homeDesign['featured']['visible'] ?? ($baseVisible && $showFeatured)): ?><section class="section home-accommodations" data-home-section="accommodations" style="order:<?= $order('featured',3) ?>"><div class="wrap"><div class="section-head"><div><span class="pill villa-eyebrow">HANDPICKED FOR YOU</span><h2><?= e($homeSections['featured']['title']??'Featured vehicles') ?></h2><p><?= e($homeSections['featured']['subtitle']??'Explore available rental vehicles.') ?></p></div><a class="more" href="/konaklamalar"><?= e($content['home_properties_link']??'All properties') ?> →</a></div><div class="cards"><?php if(empty($featuredProperties)): ?><div class="empty-accommodations">No published properties yet. New listings will appear here.</div><?php else: ?><?php foreach($featuredProperties as $p):
-    $img=$photo($p);
-    $cardImages=array_map(static fn($v)=>preg_match('~^https?://~i',(string)$v)?(string)$v:'/'.ltrim((string)$v,'/'),$featuredCardImages[(int)$p['id']]??($img?[$img]:[]));
-    if(!$cardImages&&$img)$cardImages=[$img];
-    $isCardFavorite=in_array((int)$p['id'],$favoritePropertyIds??[],true);
-    $filters=[];
-    \App\Core\ThemeManager::renderPartial('components/cards/villa-card.php', get_defined_vars());
-endforeach; ?><?php endif; ?></div></div></section><?php endif; ?>
+<?php if($homeDesign['featured']['visible'] ?? ($baseVisible && $showFeatured)): ?><section class="section home-accommodations" data-home-section="accommodations" style="order:<?= $order('featured',3) ?>"><div class="wrap"><div class="section-head"><div><span class="pill villa-eyebrow">HANDPICKED FOR YOU</span><h2><?= e($homeSections['featured']['title']??'Featured vehicles') ?></h2><p><?= e($homeSections['featured']['subtitle']??'Explore available rental vehicles.') ?></p></div><a class="more" href="/araclar"><?= e($content['home_properties_link']??'All vehicles') ?> →</a></div><div class="cards"><?php if(empty($featuredVehicles)): ?><div class="empty-accommodations">No published rental vehicles yet.</div><?php else: ?><?php foreach($featuredVehicles as $vehicle): \App\Core\ThemeManager::renderPartial('components/cards/vehicle-card.php',['vehicle'=>$vehicle]); endforeach; ?><?php endif; ?></div></div></section><?php endif; ?>
 
 
 <?php if(($mode??'single_vendor')==='multi_vendor' && $showBase('hosts')): ?><section class="wrap" style="order:<?= $order('hosts',6) ?>"><div class="host-banner" style="background-image:linear-gradient(90deg,#153b35dd,#153b3530),url(<?= e(json_encode($hostBannerImage,JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_TAG|JSON_HEX_AMP)) ?>)"><div class="host-copy" data-villa-overlay-text><h2><?= e($homeSections['hosts']['title']??'Offer your vehicles for rent') ?></h2><p><?= e($homeSections['hosts']['subtitle']??'List your property, manage availability and welcome new guests.') ?></p><a href="/vendor/register"><?= e($content['home_host_cta']??'Become a host') ?> ↗</a></div></div></section><?php endif; ?>
