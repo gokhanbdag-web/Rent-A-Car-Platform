@@ -1,0 +1,18 @@
+<?php declare(strict_types=1); ?>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vehicle reservation</title><style>body{font:16px system-ui;margin:0;background:#f4f7f6;color:#20332c}main{max-width:680px;margin:32px auto;padding:24px;background:white;border-radius:12px}form,label{display:grid;gap:12px}input,button{font:inherit;padding:12px;border-radius:6px;border:1px solid #aaa}button{background:#176b50;color:white;cursor:pointer}</style></head><body><main>
+<a href="<?= e(app_url('/araclar')) ?>">Back to vehicles</a>
+<?php if(isset($reservation)): ?>
+<h1><?= e($reservation['make'].' '.$reservation['model']) ?></h1>
+<p>Reference: <?= e($reservation['reference']) ?></p>
+<p>Status: <?= e($reservation['effective_status']) ?></p>
+<p>Pickup: <?= e($reservation['pickup_at']) ?> · Return: <?= e($reservation['return_at']) ?> (Türkiye time)</p>
+<p><?= (int)$reservation['billable_days'] ?> days · <?= e($reservation['total'].' '.$reservation['currency']) ?> base rental total</p>
+<?php if($reservation['effective_status']==='held'): ?><p>This temporary hold expires at <?= e($reservation['expires_at']) ?> UTC. The rental operator may confirm this hold manually. Online payment is not enabled yet.</p>
+<form method="post" action="<?= e(app_url('/rental-reservations/'.$reservation['reference'].'/cancel')) ?>"><?= csrf_field() ?><button type="submit">Release reservation hold</button></form><?php endif; ?>
+<?php else: ?>
+<h1><?= e($vehicle['make'].' '.$vehicle['model']) ?></h1><p><?= e($vehicle['daily_rate'].' '.$vehicle['currency']) ?> / day. Rental days are rounded up per 24 hours.</p>
+<p>Choose pickup and return times in Türkiye time. A successful request holds one vehicle for 15 minutes, without payment.</p>
+<?php if($error!==''): ?><p role="alert"><?= e($error) ?></p><?php endif; ?>
+<form method="post" action="<?= e(app_url('/araclar/'.(int)$vehicle['id'].'/reserve')) ?>"><?= csrf_field() ?><input type="hidden" name="request_key" value="<?= e($requestKey) ?>">
+<label>Pickup time<input required type="datetime-local" name="pickup_at"></label><label>Return time<input required type="datetime-local" name="return_at"></label><button type="submit">Hold vehicle</button></form>
+<?php endif; ?></main></body></html>

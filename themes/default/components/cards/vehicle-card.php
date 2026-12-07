@@ -10,4 +10,5 @@
     <?php if(count($vehicle['gallery_ids']??[])>1): ?><details><summary>View all photos (<?= count($vehicle['gallery_ids']) ?>)</summary>
     <?php foreach(array_slice($vehicle['gallery_ids'],1) as $mediaId): ?><img loading="lazy" style="width:100%;max-height:260px;object-fit:contain" src="<?= e(app_url('/vehicle-media/'.(int)$mediaId)) ?>" alt="<?= e($vehicle['make'].' '.$vehicle['model']) ?>"><?php endforeach; ?></details><?php endif; ?>
     <?php if(!empty($vehicle['equipment'])): ?><details><summary>Vehicle equipment (<?= count($vehicle['equipment']) ?>)</summary><ul><?php foreach($vehicle['equipment'] as $feature): ?><li><?= e($feature) ?></li><?php endforeach; ?></ul></details><?php endif; ?>
+    <p><a href="<?= e(app_url('/araclar/'.(int)$vehicle['id'].'/reserve')) ?>">Check times and reserve</a></p>
 </article>

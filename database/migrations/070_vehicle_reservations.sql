@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS vehicle_reservations (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ reference CHAR(32) NOT NULL UNIQUE,
+ request_key CHAR(32) NOT NULL,
+ customer_id BIGINT UNSIGNED NOT NULL,
+ fleet_unit_id BIGINT UNSIGNED NOT NULL,
+ vehicle_model_id BIGINT UNSIGNED NOT NULL,
+ pickup_at DATETIME NOT NULL,
+ return_at DATETIME NOT NULL,
+ billable_days SMALLINT UNSIGNED NOT NULL,
+ daily_rate DECIMAL(12,2) NOT NULL,
+ total DECIMAL(14,2) NOT NULL,
+ currency CHAR(3) NOT NULL,
+ status VARCHAR(24) NOT NULL DEFAULT 'held',
+ expires_at DATETIME NOT NULL,
+ created_at DATETIME NOT NULL,
+ UNIQUE KEY uq_rental_request(customer_id,request_key),
+ INDEX idx_vehicle_reservation_overlap(fleet_unit_id,status,pickup_at,return_at,expires_at),
+ CONSTRAINT fk_vehicle_res_customer FOREIGN KEY(customer_id) REFERENCES users(id),
+ CONSTRAINT fk_vehicle_res_unit FOREIGN KEY(fleet_unit_id) REFERENCES fleet_units(id),
+ CONSTRAINT fk_vehicle_res_model FOREIGN KEY(vehicle_model_id) REFERENCES vehicle_models(id),
+ CONSTRAINT chk_vehicle_res_period CHECK(return_at>pickup_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
