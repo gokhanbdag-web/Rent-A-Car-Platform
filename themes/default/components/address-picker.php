@@ -1,7 +1,7 @@
 <?php declare(strict_types=1); ?>
 <div data-rental-address data-model="<?= (int)($addressModelId??0) ?>" data-endpoint="<?= e(app_url('/api/rental-addresses')) ?>">
 <label><?= e($addressLabel??'Delivery and return address') ?><input type="search" data-address-query autocomplete="off" placeholder="Street, building, city"></label>
-<input type="hidden" name="address_token" data-address-token>
+<input type="hidden" name="<?= e($addressTokenName??'address_token') ?>" data-address-token>
 <div data-address-results style="display:grid;gap:6px"></div><p data-address-status role="status" aria-live="polite"></p>
 <small>Address data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Search powered by Photon.</small>
 </div>
@@ -28,6 +28,6 @@
    if(data.items.length&&data.items.every(item=>!item.allowed))status.textContent='All suggested addresses are outside the delivery area.';
   }catch(e){if(id===seq&&e.name!=='AbortError')status.textContent='Address search is temporarily unavailable.';}
  }
- if(form&&root.dataset.model!=='0'||modelSelect)form.addEventListener('submit',e=>{if(!token.value){e.preventDefault();status.textContent='Select a valid address from the suggestions.';}});
+ if(form)form.addEventListener('submit',e=>{if((root.dataset.model!=='0'||modelSelect||input.value.trim()!=='')&&!token.value){e.preventDefault();status.textContent='Select a valid address from the suggestions.';}});
 })();
 </script>

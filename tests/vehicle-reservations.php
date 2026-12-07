@@ -12,17 +12,17 @@ $s=$pdo->prepare("INSERT INTO fleet_units(vehicle_model_id,registration_plate) V
 $day=(new DateTimeImmutable('+2 days',new DateTimeZone('Europe/Istanbul')))->format('Y-m-d');
 $period=RentalAvailability::period($day.'T10:00',$day.'T12:00');
 $service=new VehicleReservationService($pdo);
-$one=$service->hold($customer,$model,$period,str_repeat('a',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);
+$one=$service->hold($customer,$model,$period,str_repeat('a',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1],['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);
 $check((int)$one['fleet_unit_id']===$unit1&&(float)$one['total']===1250.50);
-$check($service->hold($customer,$model,$period,str_repeat('a',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1])['reference']===$one['reference']);
-$two=$service->hold($customer,$model,$period,str_repeat('b',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);$check((int)$two['fleet_unit_id']===$unit2);
-try{$service->hold($customer,$model,$period,str_repeat('c',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);throw new RuntimeException('Double booking accepted');}catch(DomainException $e){}
+$check($service->hold($customer,$model,$period,str_repeat('a',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1],['label'=>'Test address','lat'=>38.4,'lon'=>27.1])['reference']===$one['reference']);
+$two=$service->hold($customer,$model,$period,str_repeat('b',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1],['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);$check((int)$two['fleet_unit_id']===$unit2);
+try{$service->hold($customer,$model,$period,str_repeat('c',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1],['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);throw new RuntimeException('Double booking accepted');}catch(DomainException $e){}
 $catalog=new VehicleCatalog($pdo);$filters=VehicleCatalog::filters(['q'=>'Allocation Test','check_in'=>$day,'check_out'=>$day,'pickup_time'=>'10:00','return_time'=>'12:00']);
 $check($catalog->search($filters)['total']===0);
-$next=RentalAvailability::period($day.'T12:00',$day.'T14:00');$check((int)$service->hold($customer,$model,$next,str_repeat('d',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1])['fleet_unit_id']===$unit1);
+$next=RentalAvailability::period($day.'T12:00',$day.'T14:00');$check((int)$service->hold($customer,$model,$next,str_repeat('d',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1],['label'=>'Test address','lat'=>38.4,'lon'=>27.1])['fleet_unit_id']===$unit1);
 $pdo->prepare('UPDATE vehicle_reservations SET expires_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 MINUTE) WHERE reference=?')->execute([$one['reference']]);
 $check($service->find($customer,$one['reference'])['effective_status']==='expired');
-$three=$service->hold($customer,$model,$period,str_repeat('e',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);$check((int)$three['fleet_unit_id']===$unit1);
+$three=$service->hold($customer,$model,$period,str_repeat('e',32),['label'=>'Test address','lat'=>38.4,'lon'=>27.1],['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);$check((int)$three['fleet_unit_id']===$unit1);
 $service->cancelHold($customer,$three['reference']);$check($catalog->search($filters)['total']===1);
 try{$service->find($customer+1,$one['reference']);throw new RuntimeException('Foreign reservation exposed');}catch(DomainException $e){}
 echo "Vehicle reservation integration passed\n";

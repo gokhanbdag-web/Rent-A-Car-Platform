@@ -31,6 +31,16 @@ final class DeliveryPolicy
         return $row;
     }
 
+    /** Vendor scope is derived exclusively from the authenticated account and installation mode. */
+    public function vendorOwner(int $userId): int
+    {
+        if($this->pdo->query("SELECT setting_value FROM settings WHERE setting_key='app.mode'")->fetchColumn()!=='multi_vendor')throw new DomainException('Marketplace mode required.');
+        $s=$this->pdo->prepare("SELECT id FROM vendors WHERE user_id=? AND status='approved'");
+        $s->execute([$userId]);$owner=(int)$s->fetchColumn();
+        if(!$owner)throw new DomainException('Approved rental partner required.');
+        return $owner;
+    }
+
     public static function defaultHours(): array
     {
         return array_fill(0,7,['open'=>'00:00','close'=>'24:00','closed'=>false]);
@@ -82,12 +92,53 @@ final class DeliveryPolicy
     {
         $policy=$this->get($owner,true);
         if(!$policy)throw new DomainException('Delivery settings have not been configured for this company.');
+        return self::validateAddress($policy,$period,$address);
+    }
+
+    private static function validateAddress(array $policy,RentalPeriod $period,array $address): array
+    {
         $address=self::address($address);
         $distance=self::distance($policy,$address);
-        if(!$distance['allowed'])throw new DomainException('Delivery address is outside the allowed radius.');
+        if(!$distance['allowed'])throw new DomainException('Delivery or return address is outside the allowed radius.');
         self::assertTime($policy,$period->pickup);
         self::assertTime($policy,$period->return);
         return ['address'=>$address,'policy'=>$policy,'distance'=>$distance['distance']];
+    }
+
+    public function validatePair(int $owner,RentalPeriod $period,array $pickup,array $return): array
+    {
+        $policy=$this->get($owner,true);
+        if(!$policy)throw new DomainException('Delivery settings have not been configured for this company.');
+        return ['pickup'=>self::validateAddress($policy,$period,$pickup),'return'=>self::validateAddress($policy,$period,$return)];
+    }
+
+    public function savedPair(int $reservationId): array
+    {
+        $result=[];
+        foreach(['pickup'=>'rental_delivery_addresses','return'=>'rental_return_addresses'] as $key=>$table){
+            $s=$this->pdo->prepare('SELECT address AS label,latitude AS lat,longitude AS lon FROM '.$table.' WHERE reservation_id=? FOR UPDATE');
+            $s->execute([$reservationId]);$row=$s->fetch(PDO::FETCH_ASSOC);
+            if(!$row)throw new DomainException('Both delivery addresses are required. Create a new reservation.');
+            $result[$key]=self::address($row);
+        }
+        return $result;
+    }
+
+    public function revalidate(int $owner,array $reservation): void
+    {
+        $tz=new DateTimeZone('Europe/Istanbul');
+        $period=new RentalPeriod(new DateTimeImmutable($reservation['pickup_at'],$tz),new DateTimeImmutable($reservation['return_at'],$tz));
+        $pair=$this->savedPair((int)$reservation['id']);
+        $this->validatePair($owner,$period,$pair['pickup'],$pair['return']);
+    }
+
+    public function recordPair(int $reservationId,array $pair): void
+    {
+        $this->record($reservationId,$pair['pickup']);
+        $a=$pair['return']['address'];$p=$pair['return']['policy'];
+        $s=$this->pdo->prepare('INSERT INTO rental_return_addresses(reservation_id,address,latitude,longitude,distance_km,origin_address,radius_km) VALUES (?,?,?,?,?,?,?)');
+        $s->execute([$reservationId,$a['label'],$a['lat'],$a['lon'],round($pair['return']['distance'],4),$p['address'],$p['radius_km']]);
+
     }
 
     public function record(int $reservationId,array $delivery): void

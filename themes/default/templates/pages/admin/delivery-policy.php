@@ -3,8 +3,8 @@
 <main class="delivery-admin"><h1>Delivery and operating hours</h1>
 <p>One business address per rental company, no branches. Radius is straight-line distance, not road distance.</p>
 <?php if($error!==''): ?><p role="alert"><?= e($error) ?></p><?php elseif(isset($_GET['saved'])): ?><p role="status">Saved.</p><?php endif; ?>
-<form method="get" action="<?= e(app_url('/admin/delivery-policy')) ?>"><label>Company<select name="owner"><option value="0">Own company</option><?php foreach($vendors as $v): ?><option value="<?= (int)$v['id'] ?>" <?= $owner===(int)$v['id']?'selected':'' ?>><?= e($v['business_name']) ?></option><?php endforeach; ?></select></label><button>Open settings</button></form>
-<form method="post" action="<?= e(app_url('/admin/delivery-policy')) ?>"><?= csrf_field() ?><input type="hidden" name="owner" value="<?= $owner ?>">
+<?php if(!$vendorScope): ?><form method="get" action="<?= e(app_url($policyPath)) ?>"><label>Company<select name="owner"><option value="0">Own company</option><?php foreach($vendors as $v): ?><option value="<?= (int)$v['id'] ?>" <?= $owner===(int)$v['id']?'selected':'' ?>><?= e($v['business_name']) ?></option><?php endforeach; ?></select></label><button>Open settings</button></form><?php endif; ?>
+<form method="post" action="<?= e(app_url($policyPath)) ?>"><?= csrf_field() ?><?php if(!$vendorScope): ?><input type="hidden" name="owner" value="<?= $owner ?>"><?php endif; ?>
 <p>Current business address: <?= e($policy['address']??'Not configured') ?></p>
 <?php $addressLabel='Search for business address';$addressModelId=0;\App\Core\ThemeManager::renderPartial('components/address-picker.php',get_defined_vars()); ?>
 <label>Delivery radius<select name="radius"><?php foreach(['20','30','40','unlimited'] as $radius): ?><option value="<?= e($radius) ?>" <?= ($policy?($policy['radius_km']===null?'unlimited':(string)(int)$policy['radius_km']):'20')===$radius?'selected':'' ?>><?= e($radius==='unlimited'?'Unlimited':$radius.' km') ?></option><?php endforeach; ?></select></label>

@@ -10,7 +10,7 @@ if(($argv[1]??'')==='worker'){
     file_put_contents($gate.'.'.$key,'ready');
     $deadline=microtime(true)+10;
     while(!is_file($gate)){if(microtime(true)>$deadline)exit(3);usleep(10000);}
-    try{$r=(new VehicleReservationService($pdo))->hold((int)$customer,(int)$model,RentalAvailability::period($day.'T10:00',$day.'T12:00'),$key,['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);echo json_encode(['result'=>'held','unit'=>(int)$r['fleet_unit_id']]);}
+    try{$r=(new VehicleReservationService($pdo))->hold((int)$customer,(int)$model,RentalAvailability::period($day.'T10:00',$day.'T12:00'),$key,['label'=>'Test address','lat'=>38.4,'lon'=>27.1],['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);echo json_encode(['result'=>'held','unit'=>(int)$r['fleet_unit_id']]);}
     catch(DomainException $e){if($e->getMessage()!=='No fleet unit is available for these times.')throw $e;echo json_encode(['result'=>'unavailable']);}
     exit;
 }

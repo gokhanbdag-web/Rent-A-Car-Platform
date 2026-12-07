@@ -47,9 +47,12 @@ jobs:
           php tests/vehicle-extras.php
           mysql -h127.0.0.1 -uroot rental_test < database/migrations/072_delivery_policy.sql
           mysql -h127.0.0.1 -uroot rental_test < database/migrations/072_delivery_policy.sql
+          mysql -h127.0.0.1 -uroot rental_test < database/migrations/073_return_delivery_address.sql
+          mysql -h127.0.0.1 -uroot rental_test < database/migrations/073_return_delivery_address.sql
           php tests/delivery-policy.php
           php tests/vehicle-reservations.php
           php tests/rental-operations.php
+          php tests/delivery-confirmation.php
           php tests/rental-concurrency.php
           mysql -h127.0.0.1 -uroot rental_test < database/migrations/044_ical_calendar_sync.sql
           mysql -h127.0.0.1 -uroot rental_test < database/migrations/055_calendar_sync_logs.sql

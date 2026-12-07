@@ -61,6 +61,7 @@ final class RentalOperations
             if($r['status']!=='held'||!(bool)$r['unexpired']||$model['status']!=='published'||$unit['status']!=='active')throw new DomainException('Only a valid available hold can be confirmed.');
             if($r['pickup_at']<=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('Y-m-d H:i:s'))throw new DomainException('Pickup time has passed.');
             if($model['vendor_id']!==null){$s=$this->pdo->prepare('SELECT status FROM vendors WHERE id=? FOR UPDATE');$s->execute([$model['vendor_id']]);if($s->fetchColumn()!=='approved')throw new DomainException('Rental partner is unavailable.');}
+            (new DeliveryPolicy($this->pdo))->revalidate((int)($model['vendor_id']??0),$r);
             $this->assertFree((int)$unit['id'],$r['pickup_at'],$r['return_at'],(int)$r['id']);
             $s=$this->pdo->prepare("UPDATE vehicle_reservations SET status='confirmed' WHERE id=?");$s->execute([$r['id']]);
         });
@@ -88,6 +89,8 @@ final class RentalOperations
             $policy=(new DeliveryPolicy($this->pdo))->get((int)($model['vendor_id']??0),true);
             if(!$policy)throw new DomainException('Delivery settings unavailable.');
             DeliveryPolicy::assertTime($policy,$end);
+            $pair=(new DeliveryPolicy($this->pdo))->savedPair((int)$r['id']);
+            if(!DeliveryPolicy::distance($policy,$pair['return'])['allowed'])throw new DomainException('Return address is outside the current delivery radius.');
             $endSql=$end->format('Y-m-d H:i:s');
             $this->assertFree((int)$unit['id'],$r['return_at'],$endSql,(int)$r['id']);
             $cents=(int)str_replace('.','',(string)$r['daily_rate'])*$period->billableDays();

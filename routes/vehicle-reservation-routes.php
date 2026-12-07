@@ -24,7 +24,7 @@ $router->post('/araclar/{id}/reserve',static function(array $params)use($renderR
     Auth::requireRole(['customer']);verify_csrf();$id=(int)$params['id'];
     try{
         $period=RentalAvailability::period((string)($_POST['pickup_at']??''),(string)($_POST['return_at']??''));
-        $r=(new VehicleReservationService(Database::connection()))->hold((int)Auth::user()['id'],$id,$period,(string)($_POST['request_key']??''),\App\Core\PhotonAddressSearch::resolve((string)($_POST['address_token']??'')));
+        $r=(new VehicleReservationService(Database::connection()))->hold((int)Auth::user()['id'],$id,$period,(string)($_POST['request_key']??''),\App\Core\PhotonAddressSearch::resolve((string)($_POST['address_token']??'')),\App\Core\PhotonAddressSearch::resolve((string)($_POST['return_address_token']??'')));
         redirect('/rental-reservations/'.$r['reference']);
     }catch(InvalidArgumentException|DomainException $e){http_response_code(422);$renderRentalRequest($id,$e->getMessage());}
 });
