@@ -4,59 +4,75 @@ declare(strict_types=1);
 use App\Core\Auth;
 use App\Core\Database;
 use App\Core\FleetManager;
+use App\Core\VehicleExtras;
 use App\Core\ThemeManager;
 
-$router->get('/admin/vehicles', static function (): void {
-    Auth::requirePermission('admin.fleet.view');
-    $models=(new FleetManager(Database::connection()))->models();
-    ThemeManager::renderTemplate('templates/pages/admin/vehicles.php',get_defined_vars());
-});
-
-$renderFleetModel = static function(int $id, string $error=''): void {
-    Auth::requirePermission('admin.fleet.edit');
+$fleetContext=static function(bool $vendor): array {
     $pdo=Database::connection();
-    $fleet=new FleetManager($pdo);
-    try {
-        $model=$id>0?$fleet->model($id):[];
-        $units=$id>0?$fleet->units($id):[];
-    } catch (DomainException $e) {
-        http_response_code(404);
-        echo e($e->getMessage());
-        return;
-    }
-    $vendors=$pdo->query('SELECT id,business_name FROM vendors ORDER BY business_name')->fetchAll(PDO::FETCH_ASSOC);
-    ThemeManager::renderTemplate('templates/pages/admin/vehicle-form.php',get_defined_vars());
+    $vendorId=null;
+    if($vendor){
+        Auth::requireRole(['vendor']);
+        $s=$pdo->prepare("SELECT id FROM vendors WHERE user_id=? AND status='approved'");
+        $s->execute([(int)Auth::user()['id']]);$vendorId=(int)$s->fetchColumn();
+        if(!$vendorId){http_response_code(403);exit('Approved rental partner required.');}
+    }else Auth::requirePermission('admin.fleet.edit');
+    $fleet=new FleetManager($pdo,$vendorId);
+    return [$pdo,$fleet,new VehicleExtras($pdo,$fleet,APP_ROOT.'/storage/vehicle-media'),$vendorId];
 };
-
-$router->get('/admin/vehicles/new', static function () use ($renderFleetModel): void { $renderFleetModel(0); });
-$router->get('/admin/vehicles/{id}', static function (array $params) use ($renderFleetModel): void { $renderFleetModel((int)$params['id']); });
-
-$router->post('/admin/vehicles/save', static function () use ($renderFleetModel): void {
-    Auth::requirePermission('admin.fleet.edit');
-    verify_csrf();
-    $id=max(0,(int)($_POST['id']??0));
-    try {
-        $id=(new FleetManager(Database::connection()))->saveModel($id,$_POST);
-        redirect('/admin/vehicles/'.$id.'?saved=1');
-    } catch (InvalidArgumentException|DomainException $e) {
-        http_response_code(422);
-        $renderFleetModel($id,$e->getMessage());
+foreach(['/admin/vehicles'=>false,'/vendor/vehicles'=>true] as $fleetBase=>$vendorScope){
+    $renderModel=static function(int $id,string $error='') use($fleetContext,$vendorScope,$fleetBase):void {
+        [$pdo,$fleet,$extras,$vendorId]=$fleetContext($vendorScope);
+        try{
+            $model=$id?$fleet->model($id):[];
+            $units=$id?$fleet->units($id):[];
+            $details=$id?$extras->details($id):[];
+            $media=$id?$extras->media($id):[];
+        }catch(DomainException $e){http_response_code(404);echo 'Vehicle not found.';return;}
+        $equipment=$extras->equipment();
+        $vendors=$vendorScope?[]:$pdo->query('SELECT id,business_name FROM vendors ORDER BY business_name')->fetchAll(PDO::FETCH_ASSOC);
+        ThemeManager::renderTemplate('templates/pages/admin/vehicle-form.php',get_defined_vars());
+    };
+    $router->get($fleetBase,static function()use($fleetContext,$vendorScope,$fleetBase):void{
+        [, $fleet]=$fleetContext($vendorScope);$models=$fleet->models();
+        ThemeManager::renderTemplate('templates/pages/admin/vehicles.php',get_defined_vars());
+    });
+    $router->get($fleetBase.'/new',static function()use($renderModel):void{$renderModel(0);});
+    $router->get($fleetBase.'/{id}',static function(array $params)use($renderModel):void{$renderModel((int)$params['id']);});
+    foreach(['/save'=>'model','/unit/save'=>'unit','/details/save'=>'details','/media/upload'=>'upload','/media/manage'=>'media'] as $suffix=>$operation){
+        $router->post($fleetBase.$suffix,static function()use($fleetContext,$vendorScope,$fleetBase,$renderModel,$operation):void{
+            [, $fleet,$extras]=$fleetContext($vendorScope);verify_csrf();
+            $id=max(0,(int)($_POST[$operation==='model'?'id':'model_id']??0));
+            try{
+                switch($operation){
+                    case 'model':$id=$fleet->saveModel($id,$_POST);break;
+                    case 'unit':$fleet->saveUnit($id,max(0,(int)($_POST['id']??0)),$_POST);break;
+                    case 'details':$extras->saveDetails($id,$_POST);break;
+                    case 'upload':$extras->upload($id,$_FILES['photo']??[]);break;
+                    case 'media':$extras->manageMedia($id,(int)($_POST['media_id']??0),(string)($_POST['action']??''));break;
+                }
+                redirect($fleetBase.'/'.$id.'?saved=1');
+            }catch(InvalidArgumentException|DomainException $e){http_response_code(422);$renderModel($id,$e->getMessage());}
+            catch(PDOException $e){if((int)($e->errorInfo[1]??0)!==1062)throw $e;http_response_code(422);$renderModel($id,'Duplicate registration plate or record.');}
+        });
     }
-});
-
-$router->post('/admin/vehicles/unit/save', static function () use ($renderFleetModel): void {
-    Auth::requirePermission('admin.fleet.edit');
-    verify_csrf();
-    $modelId=max(0,(int)($_POST['model_id']??0));
-    try {
-        (new FleetManager(Database::connection()))->saveUnit($modelId,max(0,(int)($_POST['id']??0)),$_POST);
-        redirect('/admin/vehicles/'.$modelId.'?saved=1');
-    } catch (InvalidArgumentException|DomainException $e) {
-        http_response_code(422);
-        $renderFleetModel($modelId,$e->getMessage());
-    } catch (PDOException $e) {
-        if ((int)($e->errorInfo[1]??0)!==1062) throw $e;
-        http_response_code(422);
-        $renderFleetModel($modelId,'Registration plate already exists.');
+}
+$router->get('/vehicle-media/{id}',static function(array $params):void{
+    $pdo=Database::connection();$s=$pdo->prepare('SELECT m.filename,v.status,v.vendor_id,b.status AS vendor_status FROM vehicle_media m JOIN vehicle_models v ON v.id=m.vehicle_model_id LEFT JOIN vendors b ON b.id=v.vendor_id WHERE m.id=?');
+    $s->execute([(int)$params['id']]);$row=$s->fetch(PDO::FETCH_ASSOC);
+    if(!$row){http_response_code(404);return;}
+    $public=$row['status']==='published'&&($row['vendor_id']===null||$row['vendor_status']==='approved');
+    if(!$public){
+        $user=Auth::user();$allowed=$user&&Auth::roleCan((string)$user['role'],'admin.fleet.edit');
+        if(!$allowed&&$user&&$user['role']==='vendor'){
+            $s=$pdo->prepare("SELECT id FROM vendors WHERE user_id=? AND status='approved'");$s->execute([(int)$user['id']]);
+            $owner=(int)$s->fetchColumn();$allowed=$owner>0&&$owner===(int)$row['vendor_id'];
+        }
+        if(!$allowed){http_response_code(404);return;}
     }
+    if(!preg_match('/^[a-f0-9]{48}\.(jpg|png|webp)$/D',$row['filename'])){http_response_code(404);return;}
+    $path=APP_ROOT.'/storage/vehicle-media/'.$row['filename'];
+    if(!is_file($path)){http_response_code(404);return;}
+    $types=['jpg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'];
+    if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+    header('Content-Type: '.$types[pathinfo($path,PATHINFO_EXTENSION)]);header('X-Content-Type-Options: nosniff');header('Cache-Control: private, no-store');readfile($path);
 });

@@ -43,7 +43,7 @@ final class VehicleCatalog
             $params[] = $filters['check_out'].' 00:00:00';
             $params[] = $filters['check_in'].' 00:00:00';
         }
-        $where = "v.status='published' AND EXISTS (SELECT 1 FROM fleet_units u WHERE ".$unit.")";
+        $where = "v.status='published' AND (v.vendor_id IS NULL OR EXISTS (SELECT 1 FROM vendors b WHERE b.id=v.vendor_id AND b.status='approved')) AND EXISTS (SELECT 1 FROM fleet_units u WHERE ".$unit.")";
         if ($filters['q'] !== '') {
             $where .= " AND CONCAT_WS(' ',v.make,v.model,v.model_year) LIKE ?";
             $params[] = '%'.$filters['q'].'%';
@@ -68,7 +68,7 @@ final class VehicleCatalog
             'price_desc' => 'v.currency,v.daily_rate DESC,v.id DESC',
             default => 'v.id DESC',
         };
-        $sql = 'SELECT v.id,v.make,v.model,v.model_year,v.segment,v.transmission,v.fuel_type,v.seats,v.daily_rate,v.currency FROM vehicle_models v WHERE '.$where.' ORDER BY '.$order.' LIMIT '.$limit.' OFFSET '.(($page-1)*$limit);
+        $sql = 'SELECT v.id,v.make,v.model,v.model_year,v.segment,v.transmission,v.fuel_type,v.seats,v.daily_rate,v.currency,(SELECT m.id FROM vehicle_media m WHERE m.vehicle_model_id=v.id ORDER BY m.sort_order,m.id LIMIT 1) AS cover_id FROM vehicle_models v WHERE '.$where.' ORDER BY '.$order.' LIMIT '.$limit.' OFFSET '.(($page-1)*$limit);
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return ['items'=>$stmt->fetchAll(PDO::FETCH_ASSOC),'total'=>$total,'pages'=>$pages,'page'=>$page];

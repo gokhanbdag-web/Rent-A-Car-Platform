@@ -1680,8 +1680,8 @@ $router->post('/login/ajax', static function (): void {
                 ['label'=>'Ev Sahibi Paneli','url'=>'/vendor','icon'=>'⌂'],
                 ['label'=>'Hesap Ayarları','url'=>'/account/profile','icon'=>'⚙'], 
                 ['label'=>'Rezervasyonlarım','url'=>'/vendor/bookings','icon'=>'▣'],
-                ['label'=>'Villalarım','url'=>'/vendor/properties','icon'=>'⌂'],
-                ['label'=>'Yeni Villa Ekle','url'=>'/vendor/properties/new','icon'=>'+'],
+                ['label'=>'Araçlarım','url'=>'/vendor/vehicles','icon'=>'⌂'],
+                ['label'=>'Yeni Araç Ekle','url'=>'/vendor/vehicles/new','icon'=>'+'],
             ];
             $roleLabel = 'Ev Sahibi';
         } else {
