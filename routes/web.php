@@ -1650,7 +1650,7 @@ $router->post('/login/ajax', static function (): void {
                 ['label'=>'Hesap Ayarları','url'=>'/account/profile','icon'=>'⚙'], 
                 ['label'=>'Rezervasyonlar','url'=>'/admin/bookings','icon'=>'▣'],
                 ['label'=>'Havale Bildirimleri','url'=>'/admin/payments/manual','icon'=>'₺'],
-                ['label'=>'Villalar','url'=>'/admin/properties','icon'=>'⌂'],
+                ['label'=>'Araçlar','url'=>'/admin/vehicles','icon'=>'⌂'],
                 ['label'=>'Ev Sahipleri','url'=>'/admin/vendors','icon'=>'♧'],
                 ['label'=>'Kullanıcılar','url'=>'/admin/users','icon'=>'♙'],
                 ['label'=>'Mesajlar','url'=>'/admin/messages','icon'=>'✉'],
@@ -2117,6 +2117,8 @@ $router->post('/vendor/properties/availability/save', static function (): void {
 $router->post('/vendor/properties/availability/delete', static function (): void {
     Auth::requireRole(['vendor']);verify_csrf();$pdo=Database::connection();$v=$pdo->prepare('SELECT id,status FROM vendors WHERE user_id=?');$v->execute([(int)Auth::user()['id']]);$vendor=$v->fetch(PDO::FETCH_ASSOC);if(!$vendor||!Auth::canManageVendorBookings((string)$vendor['status'])){http_response_code(403);return;}$vid=(int)$vendor['id'];$pid=(int)($_POST['property_id']??0);$own=$pdo->prepare('SELECT id FROM properties WHERE id=? AND vendor_id=?');$own->execute([$pid,$vid]);if(!$own->fetchColumn()){http_response_code(404);return;}$s=$pdo->prepare('DELETE FROM availability WHERE id=? AND property_id=?');$s->execute([(int)($_POST['id']??0),$pid]);redirect('/vendor/properties/'.$pid.'/availability');
 });
+
+require __DIR__ . '/admin-fleet-routes.php';
 
 $router->get('/admin/properties', static function (): void {
     Auth::requireRole(['super_admin', 'admin']);
