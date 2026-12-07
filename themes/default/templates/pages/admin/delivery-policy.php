@@ -1,0 +1,14 @@
+<?php declare(strict_types=1); ?>
+<style>.delivery-admin{padding:20px}.delivery-admin form{display:grid;gap:12px;max-width:850px}.delivery-admin input,.delivery-admin select,.delivery-admin textarea,.delivery-admin button{padding:8px;font:inherit}.delivery-admin label{display:grid;gap:5px}.delivery-hours{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}</style>
+<main class="delivery-admin"><h1>Delivery and operating hours</h1>
+<p>One business address per rental company, no branches. Radius is straight-line distance, not road distance.</p>
+<?php if($error!==''): ?><p role="alert"><?= e($error) ?></p><?php elseif(isset($_GET['saved'])): ?><p role="status">Saved.</p><?php endif; ?>
+<?php if(!$vendorScope): ?><form method="get" action="<?= e(app_url($policyPath)) ?>"><label>Company<select name="owner"><option value="0">Own company</option><?php foreach($vendors as $v): ?><option value="<?= (int)$v['id'] ?>" <?= $owner===(int)$v['id']?'selected':'' ?>><?= e($v['business_name']) ?></option><?php endforeach; ?></select></label><button>Open settings</button></form><?php endif; ?>
+<form method="post" action="<?= e(app_url($policyPath)) ?>"><?= csrf_field() ?><?php if(!$vendorScope): ?><input type="hidden" name="owner" value="<?= $owner ?>"><?php endif; ?>
+<p>Current business address: <?= e($policy['address']??'Not configured') ?></p>
+<?php $addressLabel='Search for business address';$addressModelId=0;\App\Core\ThemeManager::renderPartial('components/address-picker.php',get_defined_vars()); ?>
+<label>Delivery radius<select name="radius"><?php foreach(['20','30','40','unlimited'] as $radius): ?><option value="<?= e($radius) ?>" <?= ($policy?($policy['radius_km']===null?'unlimited':(string)(int)$policy['radius_km']):'20')===$radius?'selected':'' ?>><?= e($radius==='unlimited'?'Unlimited':$radius.' km') ?></option><?php endforeach; ?></select></label>
+<h2>Weekly hours (Türkiye time)</h2><p>Closing time is exclusive. Use 24:00 for midnight; split overnight hours across days.</p>
+<div class="delivery-hours"><?php foreach(['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as $i=>$day): ?><fieldset><legend><?= e($day) ?></legend><label><span>Closed <input type="checkbox" name="hours[<?= $i ?>][closed]" value="1" <?= $hours[$i]['closed']?'checked':'' ?>></span></label><label>Open<input name="hours[<?= $i ?>][open]" required pattern="[0-9]{2}:[0-9]{2}" value="<?= e($hours[$i]['open']) ?>"></label><label>Close<input name="hours[<?= $i ?>][close]" required pattern="[0-9]{2}:[0-9]{2}" value="<?= e($hours[$i]['close']) ?>"></label></fieldset><?php endforeach; ?></div>
+<label>Closed holiday dates (one YYYY-MM-DD per line)<textarea name="holidays" rows="6"><?= e(implode("\n",$policy['holidays']??[])) ?></textarea></label><button type="submit">Save delivery settings</button>
+</form></main>

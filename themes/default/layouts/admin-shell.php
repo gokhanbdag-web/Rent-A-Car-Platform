@@ -18,6 +18,7 @@ return static function (string $html, string $requestPath, string $platformMode)
                 '/admin' => 'Overview',
                 '/admin/vehicles' => 'Vehicle inventory',
                 '/admin/rental-reservations' => 'Vehicle reservations',
+                '/admin/delivery-policy' => 'Delivery and hours',
                 '/admin/cancellations' => 'Cancellation requests',
                 '/admin/finance' => 'Finance and payments',
                 '/admin/users' => 'Users',
