@@ -71,26 +71,85 @@ final class VehicleExtras
         return $types[$mime];
     }
 
+    public static function normalizeUploads(array $input): array
+    {
+        if (!is_array($input['tmp_name'] ?? null)) return [$input];
+        $files=[];
+        foreach ($input['tmp_name'] as $key=>$tmp) {
+            if (!is_string($tmp) || !isset($input['error'][$key]) || !is_int($input['error'][$key])) throw new InvalidArgumentException('Invalid upload batch.');
+            $files[]=['tmp_name'=>$tmp,'error'=>$input['error'][$key]];
+        }
+        if (!$files || count($files)>10) throw new InvalidArgumentException('Select between 1 and 10 photos per upload.');
+        return $files;
+    }
+
     public function upload(int $id,array $file): void
     {
+        $this->uploadBatch($id,[$file]);
+    }
+
+    public function uploadBatch(int $id,array $files): void
+    {
         $this->fleet->model($id);
-        $tmp=$file['tmp_name']??'';
-        if(($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK||!is_string($tmp)||!is_uploaded_file($tmp))throw new InvalidArgumentException('Image upload failed.');
-        $ext=self::imageExtension($tmp);
-        if(!is_dir($this->directory)&&!mkdir($this->directory,0750,true)&&!is_dir($this->directory))throw new DomainException('Media storage unavailable.');
-        $name=bin2hex(random_bytes(24)).'.'.$ext;
-        $path=$this->directory.'/'.$name;
+        if (!$files || count($files)>10) throw new InvalidArgumentException('Select between 1 and 10 photos per upload.');
+        $validated=[];$bytes=0;
+        foreach ($files as $file) {
+            $tmp=$file['tmp_name']??'';
+            if (($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK || !is_string($tmp) || !is_uploaded_file($tmp)) throw new InvalidArgumentException('Image upload failed. No photos were added.');
+            $ext=self::imageExtension($tmp);
+            $bytes+=filesize($tmp);
+            if ($bytes>50*1024*1024) throw new InvalidArgumentException('Upload batch exceeds 50 MB.');
+            $validated[]=[$tmp,$ext];
+        }
+        if (!is_dir($this->directory)&&!mkdir($this->directory,0750,true)&&!is_dir($this->directory)) throw new DomainException('Media storage unavailable.');
+        $written=[];
         $this->pdo->beginTransaction();
-        try{
+        try {
             $s=$this->pdo->prepare('SELECT id FROM vehicle_models WHERE id=? FOR UPDATE');$s->execute([$id]);
             $s=$this->pdo->prepare('SELECT COUNT(*),COALESCE(MAX(sort_order),0) FROM vehicle_media WHERE vehicle_model_id=?');$s->execute([$id]);
             [$count,$order]=$s->fetch(PDO::FETCH_NUM);
-            if((int)$count>=30)throw new InvalidArgumentException('Maximum 30 photos per model.');
-            if(!move_uploaded_file($tmp,$path))throw new DomainException('Cannot store image.');
-            chmod($path,0640);
-            $s=$this->pdo->prepare('INSERT INTO vehicle_media(vehicle_model_id,filename,sort_order) VALUES (?,?,?)');$s->execute([$id,$name,(int)$order+1]);
+            if ((int)$count+count($validated)>30) throw new InvalidArgumentException('Maximum 30 photos per model.');
+            $s=$this->pdo->prepare('INSERT INTO vehicle_media(vehicle_model_id,filename,sort_order) VALUES (?,?,?)');
+            foreach ($validated as [$tmp,$ext]) {
+                $name=bin2hex(random_bytes(24)).'.'.$ext;
+                $path=$this->directory.'/'.$name;
+                if (!move_uploaded_file($tmp,$path)) throw new DomainException('Cannot store image.');
+                $written[]=$path;
+                chmod($path,0640);
+                $s->execute([$id,$name,++$order]);
+            }
             $this->pdo->commit();
-        }catch(\Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();if(is_file($path))unlink($path);throw $e;}
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            foreach ($written as $path) if (is_file($path)) unlink($path);
+            throw $e;
+        }
+    }
+
+    public function reorderMedia(int $id,array $ids): void
+    {
+        $this->fleet->model($id);
+        if (count($ids)>30) throw new InvalidArgumentException('Invalid gallery order.');
+        $ordered=[];
+        foreach ($ids as $value) {
+            $key=filter_var($value,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+            if ($key===false || isset($ordered[$key])) throw new InvalidArgumentException('Invalid gallery order.');
+            $ordered[$key]=$key;
+        }
+        $this->pdo->beginTransaction();
+        try {
+            $lock=$this->pdo->prepare('SELECT id FROM vehicle_models WHERE id=? FOR UPDATE');$lock->execute([$id]);
+            $actual=array_map('intval',array_column($this->media($id),'id'));
+            $submitted=array_values($ordered);
+            $sorted=$submitted;sort($sorted);sort($actual);
+            if ($sorted!==$actual) throw new InvalidArgumentException('Gallery changed. Reload and try again.');
+            $s=$this->pdo->prepare('UPDATE vehicle_media SET sort_order=? WHERE id=? AND vehicle_model_id=?');
+            foreach ($submitted as $i=>$key) $s->execute([$i+1,$key,$id]);
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $e;
+        }
     }
 
     public function manageMedia(int $id,int $mediaId,string $action): void

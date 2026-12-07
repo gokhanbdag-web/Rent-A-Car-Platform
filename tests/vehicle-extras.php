@@ -23,6 +23,12 @@ $x->saveDetails($id,['color'=>'Blue','luggage'=>'3','equipment'=>[(string)$eq[0]
 $details=$x->details($id);$check($details['color']==='Blue'&&(int)$details['luggage']===3&&count($details['equipment'])===1);
 try{$x->saveDetails($foreign,['color'=>'Red','luggage'=>'0']);throw new RuntimeException('Foreign equipment accepted');}catch(DomainException $e){}
 $s=$pdo->prepare('INSERT INTO vehicle_media(vehicle_model_id,filename,sort_order) VALUES (?,?,?)');$s->execute([$id,str_repeat('a',48).'.jpg',1]);$first=(int)$pdo->lastInsertId();$s->execute([$id,str_repeat('b',48).'.jpg',2]);$second=(int)$pdo->lastInsertId();
+$x->reorderMedia($id,[$second,$first]);$check((int)$x->media($id)[0]['id']===$second);
+try{$x->reorderMedia($id,[$first,$first]);throw new RuntimeException('Duplicate order accepted');}catch(InvalidArgumentException $e){}
+try{$x->reorderMedia($id,[$first]);throw new RuntimeException('Incomplete order accepted');}catch(InvalidArgumentException $e){}
+try{$x->reorderMedia($foreign,[$first]);throw new RuntimeException('Foreign order accepted');}catch(DomainException $e){}
+$check((int)$x->media($id)[0]['id']===$second);
+$check(count(VehicleExtras::normalizeUploads(['tmp_name'=>['one','two'],'error'=>[0,0]]))===2);
 $x->manageMedia($id,$second,'cover');$check((int)$x->media($id)[0]['id']===$second);
 $x->manageMedia($id,$second,'delete');$check(count($x->media($id))===1);
 try{$x->manageMedia($foreign,$first,'delete');throw new RuntimeException('Foreign media accepted');}catch(DomainException $e){}

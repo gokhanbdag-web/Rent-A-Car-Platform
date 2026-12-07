@@ -39,7 +39,7 @@ foreach(['/admin/vehicles'=>false,'/vendor/vehicles'=>true] as $fleetBase=>$vend
     });
     $router->get($fleetBase.'/new',static function()use($renderModel):void{$renderModel(0);});
     $router->get($fleetBase.'/{id}',static function(array $params)use($renderModel):void{$renderModel((int)$params['id']);});
-    foreach(['/save'=>'model','/unit/save'=>'unit','/details/save'=>'details','/media/upload'=>'upload','/media/manage'=>'media'] as $suffix=>$operation){
+    foreach(['/save'=>'model','/unit/save'=>'unit','/details/save'=>'details','/media/upload'=>'upload','/media/manage'=>'media','/media/reorder'=>'reorder'] as $suffix=>$operation){
         $router->post($fleetBase.$suffix,static function()use($fleetContext,$vendorScope,$fleetBase,$renderModel,$operation):void{
             [, $fleet,$extras]=$fleetContext($vendorScope);verify_csrf();
             $id=max(0,(int)($_POST[$operation==='model'?'id':'model_id']??0));
@@ -48,7 +48,8 @@ foreach(['/admin/vehicles'=>false,'/vendor/vehicles'=>true] as $fleetBase=>$vend
                     case 'model':$id=$fleet->saveModel($id,$_POST);break;
                     case 'unit':$fleet->saveUnit($id,max(0,(int)($_POST['id']??0)),$_POST);break;
                     case 'details':$extras->saveDetails($id,$_POST);break;
-                    case 'upload':$extras->upload($id,$_FILES['photo']??[]);break;
+                    case 'upload':$extras->uploadBatch($id,VehicleExtras::normalizeUploads($_FILES['photos']??$_FILES['photo']??[]));break;
+                    case 'reorder':$extras->reorderMedia($id,is_array($_POST['order']??null)?$_POST['order']:[]);break;
                     case 'media':$extras->manageMedia($id,(int)($_POST['media_id']??0),(string)($_POST['action']??''));break;
                 }
                 redirect($fleetBase.'/'.$id.'?saved=1');
