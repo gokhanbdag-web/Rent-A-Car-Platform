@@ -16,7 +16,7 @@ return static function (string $html, string $requestPath, string $platformMode)
         $groups = [
             'Management' => [
                 '/admin' => 'Overview',
-                '/admin/properties' => 'Properties',
+                '/admin/vehicles' => 'Vehicle inventory',
                 '/admin/bookings' => 'Bookings',
                 '/admin/cancellations' => 'Cancellation requests',
                 '/admin/finance' => 'Finance and payments',
@@ -44,7 +44,7 @@ return static function (string $html, string $requestPath, string $platformMode)
             ],
         ];
         if ($platformMode === 'multi_vendor') {
-            $groups['Management']['/admin/vendors'] = 'Property owners';
+            $groups['Management']['/admin/vendors'] = 'Rental partners';
         }
 
         // Dashboard and sub-pages are reduced to content only; the shell below is the single admin layout.
@@ -124,7 +124,7 @@ return static function (string $html, string $requestPath, string $platformMode)
         // A single icon map keeps the navigation identical on every admin screen.
         $icons = [
             '/admin' => '▦',
-            '/admin/properties' => '⌂',
+            '/admin/vehicles' => '⌂',
             '/admin/categories' => '▤',
             '/admin/amenities' => '✧',
             '/admin/bookings' => '▣',

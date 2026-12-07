@@ -15,6 +15,7 @@
     "checkout.php": "templates/pages/checkout.php",
     "compare.php": "templates/pages/compare.php",
     "blog-index.php": "templates/pages/blog-index.php",
-    "blog-single.php": "templates/pages/blog-single.php"
+    "blog-single.php": "templates/pages/blog-single.php",
+    "vehicle-catalog.php": "templates/pages/vehicle-catalog.php"
   }
 }
