@@ -12,6 +12,7 @@ $fleetContext=static function(bool $vendor): array {
     $vendorId=null;
     if($vendor){
         Auth::requireRole(['vendor']);
+        if($pdo->query("SELECT setting_value FROM settings WHERE setting_key='app.mode'")->fetchColumn()!=='multi_vendor'){http_response_code(403);exit('Marketplace mode required.');}
         $s=$pdo->prepare("SELECT id FROM vendors WHERE user_id=? AND status='approved'");
         $s->execute([(int)Auth::user()['id']]);$vendorId=(int)$s->fetchColumn();
         if(!$vendorId){http_response_code(403);exit('Approved rental partner required.');}
@@ -57,10 +58,10 @@ foreach(['/admin/vehicles'=>false,'/vendor/vehicles'=>true] as $fleetBase=>$vend
     }
 }
 $router->get('/vehicle-media/{id}',static function(array $params):void{
-    $pdo=Database::connection();$s=$pdo->prepare('SELECT m.filename,v.status,v.vendor_id,b.status AS vendor_status FROM vehicle_media m JOIN vehicle_models v ON v.id=m.vehicle_model_id LEFT JOIN vendors b ON b.id=v.vendor_id WHERE m.id=?');
+    $pdo=Database::connection();$s=$pdo->prepare('SELECT m.filename,v.status,v.vendor_id,b.status AS vendor_status,EXISTS(SELECT 1 FROM fleet_units u WHERE u.vehicle_model_id=v.id AND u.status=\'active\') AS active_unit FROM vehicle_media m JOIN vehicle_models v ON v.id=m.vehicle_model_id LEFT JOIN vendors b ON b.id=v.vendor_id WHERE m.id=?');
     $s->execute([(int)$params['id']]);$row=$s->fetch(PDO::FETCH_ASSOC);
     if(!$row){http_response_code(404);return;}
-    $public=$row['status']==='published'&&($row['vendor_id']===null||$row['vendor_status']==='approved');
+    $public=(bool)$row['active_unit']&&$row['status']==='published'&&($row['vendor_id']===null||$row['vendor_status']==='approved');
     if(!$public){
         $user=Auth::user();$allowed=$user&&Auth::roleCan((string)$user['role'],'admin.fleet.edit');
         if(!$allowed&&$user&&$user['role']==='vendor'){

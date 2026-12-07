@@ -26,4 +26,14 @@ $s=$pdo->prepare('INSERT INTO vehicle_media(vehicle_model_id,filename,sort_order
 $x->manageMedia($id,$second,'cover');$check((int)$x->media($id)[0]['id']===$second);
 $x->manageMedia($id,$second,'delete');$check(count($x->media($id))===1);
 try{$x->manageMedia($foreign,$first,'delete');throw new RuntimeException('Foreign media accepted');}catch(DomainException $e){}
-echo "Vehicle extras and tenant isolation passed\n";
+require dirname(__DIR__).'/app/Core/VehicleCatalog.php';
+$scoped->saveUnit($id,0,['registration_plate'=>'SCOPE-PUBLIC','odometer_km'=>'0','status'=>'active']);
+$catalog=new \App\Core\VehicleCatalog($pdo);
+$filters=\App\Core\VehicleCatalog::filters(['q'=>'Scoped Test']);
+$result=$catalog->search($filters);
+$check($result['total']===1);
+$check($result['items'][0]['gallery_ids']===[$first]&&$result['items'][0]['color']==='Blue'&&$result['items'][0]['luggage']===3);
+$check($result['items'][0]['equipment']===[$eq[0]['name']]);
+$pdo->prepare("UPDATE vendors SET status='rejected' WHERE id=?")->execute([$vendor]);
+$check($catalog->search($filters)['total']===0);
+echo "Vehicle extras, tenant isolation and public gallery passed\n";

@@ -71,6 +71,30 @@ final class VehicleCatalog
         $sql = 'SELECT v.id,v.make,v.model,v.model_year,v.segment,v.transmission,v.fuel_type,v.seats,v.daily_rate,v.currency,(SELECT m.id FROM vehicle_media m WHERE m.vehicle_model_id=v.id ORDER BY m.sort_order,m.id LIMIT 1) AS cover_id FROM vehicle_models v WHERE '.$where.' ORDER BY '.$order.' LIMIT '.$limit.' OFFSET '.(($page-1)*$limit);
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
-        return ['items'=>$stmt->fetchAll(PDO::FETCH_ASSOC),'total'=>$total,'pages'=>$pages,'page'=>$page];
+        $items=$stmt->fetchAll(PDO::FETCH_ASSOC);
+        if ($items) {
+            $ids=array_column($items,'id');
+            $marks=implode(',',array_fill(0,count($ids),'?'));
+            $media=$this->pdo->prepare("SELECT vehicle_model_id,id FROM vehicle_media WHERE vehicle_model_id IN ($marks) ORDER BY sort_order,id");
+            $media->execute($ids);
+            $images=[];
+            foreach($media->fetchAll(PDO::FETCH_ASSOC) as $row) $images[$row['vehicle_model_id']][]=(int)$row['id'];
+            $details=$this->pdo->prepare("SELECT vehicle_model_id,color,luggage FROM vehicle_model_details WHERE vehicle_model_id IN ($marks)");
+            $details->execute($ids);
+            $specs=array_column($details->fetchAll(PDO::FETCH_ASSOC),null,'vehicle_model_id');
+            $equipment=$this->pdo->prepare("SELECT m.vehicle_model_id,e.name FROM vehicle_model_equipment m JOIN vehicle_equipment e ON e.id=m.equipment_id WHERE m.vehicle_model_id IN ($marks) ORDER BY e.name");
+            $equipment->execute($ids);
+            $features=[];
+            foreach($equipment->fetchAll(PDO::FETCH_ASSOC) as $row) $features[$row['vehicle_model_id']][]=$row['name'];
+            foreach($items as &$item){
+                $id=$item['id'];
+                $item['gallery_ids']=$images[$id]??[];
+                $item['color']=$specs[$id]['color']??'';
+                $item['luggage']=isset($specs[$id])?(int)$specs[$id]['luggage']:null;
+                $item['equipment']=$features[$id]??[];
+            }
+            unset($item);
+        }
+        return ['items'=>$items,'total'=>$total,'pages'=>$pages,'page'=>$page];
     }
 }
