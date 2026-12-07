@@ -16,7 +16,7 @@ $pdo->prepare("INSERT INTO fleet_units(vehicle_model_id,registration_plate) VALU
 $fleet=new FleetManager($pdo);$rules=new RentalQuoteStore($pdo);$rules->saveRules($fleet,$model,['discount'=>'10','tax'=>'20','km_per_day'=>'100','extra_km'=>'2']);
 $tz=new DateTimeZone('Europe/Istanbul');$now=new DateTimeImmutable('now',$tz);$coupon=['code'=>'SAVE20','discount'=>'20','starts_at'=>$now->modify('-1 day')->format('Y-m-d\TH:i'),'ends_at'=>$now->modify('+1 day')->format('Y-m-d\TH:i'),'enabled'=>'1'];$coupons=new RentalCoupons($pdo);$coupons->save($fleet,$model,$coupon);
 $period=RentalAvailability::period($now->modify('+10 days')->format('Y-m-d\T10:00'),$now->modify('+11 days')->format('Y-m-d\T10:00'));
-$a=['label'=>'Office','lat'=>38.4,'lon'=>27.1];$offers=new RentalPriceOffer($pdo);
+$a=['lon'=>27,'label'=>'Office','lat'=>38.4];$offers=new RentalPriceOffer($pdo);
 $reject=static function(callable $fn):void{try{$fn();throw new RuntimeException('Expected rejection');}catch(DomainException $e){}};
 $reject(fn()=>$offers->create($customer,$model,$period,$a,$a,'INVALID'));
 $offer=$offers->create($customer,$model,$period,$a,$a,'save20');$q=$offer['payload']['quote'];

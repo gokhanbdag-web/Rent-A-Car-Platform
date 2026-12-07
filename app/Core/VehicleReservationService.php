@@ -56,8 +56,9 @@ final class VehicleReservationService
             $rate=(string)$model['daily_rate'];
             $quotes=new RentalQuoteStore($this->pdo);
             if($offer!==null){
+                // MySQL JSON can reorder object keys and serialize whole coordinates as integers.
                 $payload=$offer['payload'];$quote=$payload['quote'];
-                if($offer['accepted_reservation_id']!==null||!(bool)$offer['unexpired']||$payload['pickup']!==$delivery['pickup']['address']||$payload['return']!==$delivery['return']['address']||$quote['pickup']!==$bounds[1]||$quote['return']!==$bounds[0])throw new DomainException('Offer no longer matches reservation.');
+                if($offer['accepted_reservation_id']!==null||!(bool)$offer['unexpired']||DeliveryPolicy::address($payload['pickup'])!==$delivery['pickup']['address']||DeliveryPolicy::address($payload['return'])!==$delivery['return']['address']||$quote['pickup']!==$bounds[1]||$quote['return']!==$bounds[0])throw new DomainException('Offer no longer matches reservation.');
                 $rate=RentalPricing::money($quote['daily']);
             }else{
                 $quote=RentalPricing::quote($period,RentalPricing::cents($rate),$model['currency'],$quotes->rules($modelId,true),$delivery['pickup']['distance'],$delivery['return']['distance']);
