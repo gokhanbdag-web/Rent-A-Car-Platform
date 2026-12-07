@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-foreach(['RentalPeriod','RentalAvailability','VehicleReservationService'] as $class)require dirname(__DIR__).'/app/Core/'.$class.'.php';
+foreach(['DeliveryRadius','DeliveryPolicy','RentalPeriod','RentalAvailability','VehicleReservationService'] as $class)require dirname(__DIR__).'/app/Core/'.$class.'.php';
 use App\Core\RentalAvailability;
 use App\Core\VehicleReservationService;
 function connection():PDO{return new PDO('mysql:host=127.0.0.1;dbname=rental_test','root',getenv('MYSQL_PWD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);}
@@ -10,7 +10,7 @@ if(($argv[1]??'')==='worker'){
     file_put_contents($gate.'.'.$key,'ready');
     $deadline=microtime(true)+10;
     while(!is_file($gate)){if(microtime(true)>$deadline)exit(3);usleep(10000);}
-    try{$r=(new VehicleReservationService($pdo))->hold((int)$customer,(int)$model,RentalAvailability::period($day.'T10:00',$day.'T12:00'),$key);echo json_encode(['result'=>'held','unit'=>(int)$r['fleet_unit_id']]);}
+    try{$r=(new VehicleReservationService($pdo))->hold((int)$customer,(int)$model,RentalAvailability::period($day.'T10:00',$day.'T12:00'),$key,['label'=>'Test address','lat'=>38.4,'lon'=>27.1]);echo json_encode(['result'=>'held','unit'=>(int)$r['fleet_unit_id']]);}
     catch(DomainException $e){if($e->getMessage()!=='No fleet unit is available for these times.')throw $e;echo json_encode(['result'=>'unavailable']);}
     exit;
 }

@@ -14,6 +14,7 @@ $renderRentalRequest=static function(int $modelId,string $error=''):void {
     $s->execute([$modelId]);$vehicle=$s->fetch(PDO::FETCH_ASSOC);
     if(!$vehicle){http_response_code(404);echo 'Vehicle not found.';return;}
     $requestKey=bin2hex(random_bytes(16));
+    $addressModelId=$modelId;
     ThemeManager::renderTemplate('templates/pages/vehicle-reservation.php',get_defined_vars());
 };
 $router->get('/araclar/{id}/reserve',static function(array $params)use($renderRentalRequest):void{
@@ -23,7 +24,7 @@ $router->post('/araclar/{id}/reserve',static function(array $params)use($renderR
     Auth::requireRole(['customer']);verify_csrf();$id=(int)$params['id'];
     try{
         $period=RentalAvailability::period((string)($_POST['pickup_at']??''),(string)($_POST['return_at']??''));
-        $r=(new VehicleReservationService(Database::connection()))->hold((int)Auth::user()['id'],$id,$period,(string)($_POST['request_key']??''));
+        $r=(new VehicleReservationService(Database::connection()))->hold((int)Auth::user()['id'],$id,$period,(string)($_POST['request_key']??''),\App\Core\PhotonAddressSearch::resolve((string)($_POST['address_token']??'')));
         redirect('/rental-reservations/'.$r['reference']);
     }catch(InvalidArgumentException|DomainException $e){http_response_code(422);$renderRentalRequest($id,$e->getMessage());}
 });
@@ -41,4 +42,5 @@ $router->post('/rental-reservations/{reference}/cancel',static function(array $p
     redirect('/rental-reservations/'.$reference);
 });
 
+require __DIR__.'/delivery-routes.php';
 require __DIR__.'/admin-rental-routes.php';

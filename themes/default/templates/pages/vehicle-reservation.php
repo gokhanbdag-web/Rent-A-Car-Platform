@@ -4,6 +4,7 @@
 <?php if(isset($reservation)): ?>
 <h1><?= e($reservation['make'].' '.$reservation['model']) ?></h1>
 <p>Reference: <?= e($reservation['reference']) ?></p>
+<?php if(!empty($reservation['delivery_address'])): ?><p>Delivery and return address: <?= e($reservation['delivery_address']) ?> (<?= e($reservation['distance_km']) ?> km)</p><?php endif; ?>
 <p>Status: <?= e($reservation['effective_status']) ?></p>
 <p>Pickup: <?= e($reservation['pickup_at']) ?> · Return: <?= e($reservation['return_at']) ?> (Türkiye time)</p>
 <p><?= (int)$reservation['billable_days'] ?> days · <?= e($reservation['total'].' '.$reservation['currency']) ?> base rental total</p>
@@ -14,5 +15,6 @@
 <p>Choose pickup and return times in Türkiye time. A successful request holds one vehicle for 15 minutes, without payment.</p>
 <?php if($error!==''): ?><p role="alert"><?= e($error) ?></p><?php endif; ?>
 <form method="post" action="<?= e(app_url('/araclar/'.(int)$vehicle['id'].'/reserve')) ?>"><?= csrf_field() ?><input type="hidden" name="request_key" value="<?= e($requestKey) ?>">
+<?php \App\Core\ThemeManager::renderPartial('components/address-picker.php',get_defined_vars()); ?>
 <label>Pickup time<input required type="datetime-local" name="pickup_at"></label><label>Return time<input required type="datetime-local" name="return_at"></label><button type="submit">Hold vehicle</button></form>
 <?php endif; ?></main></body></html>

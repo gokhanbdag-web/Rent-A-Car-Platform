@@ -85,6 +85,9 @@ final class RentalOperations
             if(!$end||$end->format('Y-m-d\TH:i')!==$return||$end->format('Y-m-d H:i:s')<=$r['return_at'])throw new InvalidArgumentException('New return must follow current return.');
             $period=new RentalPeriod(new DateTimeImmutable($r['pickup_at'],$tz),$end);
             if($period->billableDays()>365)throw new InvalidArgumentException('Maximum rental duration is 365 days.');
+            $policy=(new DeliveryPolicy($this->pdo))->get((int)($model['vendor_id']??0),true);
+            if(!$policy)throw new DomainException('Delivery settings unavailable.');
+            DeliveryPolicy::assertTime($policy,$end);
             $endSql=$end->format('Y-m-d H:i:s');
             $this->assertFree((int)$unit['id'],$r['return_at'],$endSql,(int)$r['id']);
             $cents=(int)str_replace('.','',(string)$r['daily_rate'])*$period->billableDays();
