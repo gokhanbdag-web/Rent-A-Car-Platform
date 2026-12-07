@@ -24,7 +24,21 @@ $router->post('/araclar/{id}/reserve',static function(array $params)use($renderR
     Auth::requireRole(['customer']);verify_csrf();$id=(int)$params['id'];
     try{
         $period=RentalAvailability::period((string)($_POST['pickup_at']??''),(string)($_POST['return_at']??''));
-        $r=(new VehicleReservationService(Database::connection()))->hold((int)Auth::user()['id'],$id,$period,(string)($_POST['request_key']??''),\App\Core\PhotonAddressSearch::resolve((string)($_POST['address_token']??'')),\App\Core\PhotonAddressSearch::resolve((string)($_POST['return_address_token']??'')));
+        $offer=(new \App\Core\RentalPriceOffer(Database::connection()))->create((int)Auth::user()['id'],$id,$period,\App\Core\PhotonAddressSearch::resolve((string)($_POST['address_token']??'')),\App\Core\PhotonAddressSearch::resolve((string)($_POST['return_address_token']??'')),(string)($_POST['coupon']??''));
+        redirect('/araclar/'.$id.'/quote/'.$offer['token']);
+    }catch(InvalidArgumentException|DomainException $e){http_response_code(422);$renderRentalRequest($id,$e->getMessage());}
+});
+$router->get('/araclar/{id}/quote/{token}',static function(array $params)use($renderRentalRequest):void{
+    Auth::requireRole(['customer']);$id=(int)$params['id'];
+    try{$offer=(new \App\Core\RentalPriceOffer(Database::connection()))->find((int)Auth::user()['id'],$id,(string)$params['token']);}
+    catch(DomainException $e){http_response_code(422);$renderRentalRequest($id,$e->getMessage());return;}
+    ThemeManager::renderTemplate('templates/pages/vehicle-reservation.php',get_defined_vars());
+});
+$router->post('/araclar/{id}/quote/{token}/accept',static function(array $params)use($renderRentalRequest):void{
+    Auth::requireRole(['customer']);verify_csrf();$id=(int)$params['id'];
+    try{
+        if(($_POST['accept']??'')!=='1')throw new InvalidArgumentException('Accept the quoted price to continue.');
+        $r=(new \App\Core\RentalPriceOffer(Database::connection()))->accept((int)Auth::user()['id'],$id,(string)$params['token']);
         redirect('/rental-reservations/'.$r['reference']);
     }catch(InvalidArgumentException|DomainException $e){http_response_code(422);$renderRentalRequest($id,$e->getMessage());}
 });

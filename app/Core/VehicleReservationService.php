@@ -10,7 +10,7 @@ final class VehicleReservationService
 {
     public function __construct(private PDO $pdo) {}
 
-    public function hold(int $customerId,int $modelId,RentalPeriod $period,string $requestKey,array $deliveryAddress,array $returnAddress): array
+    public function hold(int $customerId,int $modelId,RentalPeriod $period,string $requestKey,array $deliveryAddress,array $returnAddress,?string $offerToken=null): array
     {
         if (!preg_match('/^[a-f0-9]{32}$/D',$requestKey)) throw new InvalidArgumentException('Invalid reservation request.');
         if($period->pickup->getTimestamp()<=time()||$period->billableDays()>365)throw new InvalidArgumentException('Invalid rental period.');
@@ -29,8 +29,11 @@ final class VehicleReservationService
             $delivery=$deliveryPolicy->validatePair((int)($model['vendor_id']??0),$period,$deliveryAddress,$returnAddress);
             $s=$this->pdo->prepare("SELECT id FROM users WHERE id=? AND role='customer' AND status='active' FOR UPDATE");$s->execute([$customerId]);
             if(!$s->fetchColumn())throw new DomainException('Active customer account required.');
+            $offer=$offerToken===null?null:(new RentalPriceOffer($this->pdo))->find($customerId,$modelId,$offerToken,true);
+            if($offer!==null&&$offerToken!==$requestKey)throw new DomainException('Invalid offer request key.');
             $s=$this->pdo->prepare('SELECT *,expires_at>UTC_TIMESTAMP() AS unexpired FROM vehicle_reservations WHERE customer_id=? AND request_key=? FOR UPDATE');$s->execute([$customerId,$requestKey]);$old=$s->fetch(PDO::FETCH_ASSOC);
             if($old){
+                if($offer!==null&&(int)$offer['accepted_reservation_id']!==(int)$old['id'])throw new DomainException('Offer already used.');
                 if((int)$old['vehicle_model_id']!==$modelId||$old['pickup_at']!==$bounds[1]||$old['return_at']!==$bounds[0]||$old['status']!=='held'||!(bool)$old['unexpired'])throw new DomainException('Reservation request is no longer valid.');
                 $saved=$deliveryPolicy->savedPair((int)$old['id']);
                 if($saved['pickup']!==$delivery['pickup']['address']||$saved['return']!==$delivery['return']['address'])throw new DomainException('Reservation address changed. Start a new request.');
@@ -52,14 +55,21 @@ final class VehicleReservationService
             if($unitId===null)throw new DomainException('No fleet unit is available for these times.');
             $rate=(string)$model['daily_rate'];
             $quotes=new RentalQuoteStore($this->pdo);
-            $quote=RentalPricing::quote($period,RentalPricing::cents($rate),$model['currency'],$quotes->rules($modelId,true),$delivery['pickup']['distance'],$delivery['return']['distance']);
+            if($offer!==null){
+                $payload=$offer['payload'];$quote=$payload['quote'];
+                if($offer['accepted_reservation_id']!==null||!(bool)$offer['unexpired']||$payload['pickup']!==$delivery['pickup']['address']||$payload['return']!==$delivery['return']['address']||$quote['pickup']!==$bounds[1]||$quote['return']!==$bounds[0])throw new DomainException('Offer no longer matches reservation.');
+                $rate=RentalPricing::money($quote['daily']);
+            }else{
+                $quote=RentalPricing::quote($period,RentalPricing::cents($rate),$model['currency'],$quotes->rules($modelId,true),$delivery['pickup']['distance'],$delivery['return']['distance']);
+            }
             $total=RentalPricing::money($quote['total']);
             $reference=bin2hex(random_bytes(16));
             $s=$this->pdo->prepare("INSERT INTO vehicle_reservations(reference,request_key,customer_id,fleet_unit_id,vehicle_model_id,pickup_at,return_at,billable_days,daily_rate,total,currency,status,expires_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,'held',DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE),UTC_TIMESTAMP())");
-            $s->execute([$reference,$requestKey,$customerId,$unitId,$modelId,$bounds[1],$bounds[0],$period->billableDays(),$rate,$total,$model['currency']]);
+            $s->execute([$reference,$requestKey,$customerId,$unitId,$modelId,$bounds[1],$bounds[0],$period->billableDays(),$rate,$total,$quote['currency']]);
             $reservationId=(int)$this->pdo->lastInsertId();
             $deliveryPolicy->recordPair($reservationId,$delivery);
             $quotes->append($reservationId,$quote);
+            if($offer!==null){$s=$this->pdo->prepare('UPDATE rental_price_offers SET accepted_reservation_id=? WHERE token=?');$s->execute([$reservationId,$offerToken]);}
             $this->pdo->commit();
             return $this->find($customerId,$reference);
         }catch(\Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}

@@ -76,7 +76,7 @@ final class RentalPricing
 
     /** Thirty-day and seven-day packages are distributed over their constituent days.
      * Seasonal prices override weekend prices, which override package/daily rates. */
-    public static function quote(RentalPeriod $period,int $daily,string $currency,array $rules,float $pickupKm,float $returnKm): array
+    public static function quote(RentalPeriod $period,int $daily,string $currency,array $rules,float $pickupKm,float $returnKm,?array $coupon=null): array
     {
         $days=$period->billableDays();
         if($daily<=0||!preg_match('/^[A-Z]{3}$/D',$currency))throw new DomainException('Invalid vehicle rate or currency.');
@@ -102,9 +102,10 @@ final class RentalPricing
         $delivery=2*$rules['delivery_flat']+(int)round(($pickupKm+$returnKm)*$rules['delivery_per_km'],0,PHP_ROUND_HALF_UP);
         if($subtotal+$delivery>self::MAX_CENTS)throw new DomainException('Rental total exceeds supported limit.');
         $discount=self::percent($subtotal,$rules['discount_bp']);
-        $tax=self::percent($subtotal-$discount+$delivery,$rules['tax_bp']);
-        $total=$subtotal-$discount+$delivery+$tax;
+        $couponDiscount=$coupon===null?0:self::percent($subtotal-$discount,$coupon['discount_bp']);
+        $tax=self::percent($subtotal-$discount-$couponDiscount+$delivery,$rules['tax_bp']);
+        $total=$subtotal-$discount-$couponDiscount+$delivery+$tax;
         if($total>self::MAX_CENTS)throw new DomainException('Rental total exceeds supported limit.');
-        return ['version'=>1,'currency'=>$currency,'daily'=>$daily,'rules'=>$rules,'days'=>$days,'pickup'=>$start->format('Y-m-d H:i:s'),'return'=>$period->return->setTimezone(new DateTimeZone('Europe/Istanbul'))->format('Y-m-d H:i:s'),'pickup_km'=>$pickupKm,'return_km'=>$returnKm,'lines'=>$lines,'subtotal'=>$subtotal,'discount'=>$discount,'delivery'=>$delivery,'tax'=>$tax,'total'=>$total,'included_km'=>$rules['km_per_day']===0?null:$days*$rules['km_per_day'],'extra_km_rate'=>$rules['extra_km']];
+        return ['version'=>1,'currency'=>$currency,'daily'=>$daily,'rules'=>$rules,'days'=>$days,'pickup'=>$start->format('Y-m-d H:i:s'),'return'=>$period->return->setTimezone(new DateTimeZone('Europe/Istanbul'))->format('Y-m-d H:i:s'),'pickup_km'=>$pickupKm,'return_km'=>$returnKm,'lines'=>$lines,'subtotal'=>$subtotal,'discount'=>$discount,'coupon'=>$coupon,'coupon_discount'=>$couponDiscount,'delivery'=>$delivery,'tax'=>$tax,'total'=>$total,'included_km'=>$rules['km_per_day']===0?null:$days*$rules['km_per_day'],'extra_km_rate'=>$rules['extra_km']];
     }
 }

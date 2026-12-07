@@ -8,3 +8,12 @@
 </div>
 <label>Seasonal daily rates (one per line: YYYY-MM-DD | YYYY-MM-DD | amount; inclusive dates)<textarea name="seasons" rows="5"><?= e(implode("\n",array_map(static fn($s)=>$s['from'].' | '.$s['to'].' | '.\App\Core\RentalPricing::money($s['rate']),$pricing['seasons']))) ?></textarea></label>
 <button type="submit">Save pricing rules</button></form></section>
+
+<section><h2>Discount coupons</h2><p>Model-specific percentage coupons apply after the regular discount and before tax. Validity uses Türkiye time. Existing accepted offers retain the coupon.</p>
+<?php foreach(array_merge($coupons??[],[[]]) as $coupon): ?>
+<form method="post" action="<?= e(app_url($fleetBase.'/coupon/save')) ?>"><?= csrf_field() ?><input type="hidden" name="model_id" value="<?= $id ?>">
+<div class="fleet-fields"><label>Code<input required name="code" maxlength="40" value="<?= e($coupon['code']??'') ?>" <?= isset($coupon['code'])?'readonly':'' ?>></label>
+<label>Discount (%)<input required type="number" min="0.01" max="100" step="0.01" name="discount" value="<?= isset($coupon['discount_bp'])?e(\App\Core\RentalPricing::money((int)$coupon['discount_bp'])):'' ?>"></label>
+<?php foreach(['starts_at'=>'Starts','ends_at'=>'Ends'] as $key=>$label): ?><label><?= e($label) ?><input required type="datetime-local" name="<?= e($key) ?>" value="<?= isset($coupon[$key])?e((new DateTimeImmutable($coupon[$key],new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/Istanbul'))->format('Y-m-d\TH:i')):'' ?>"></label><?php endforeach; ?>
+<label>Enabled<select name="enabled"><option value="1" <?= ($coupon['enabled']??1)==1?'selected':'' ?>>Yes</option><option value="0" <?= ($coupon['enabled']??1)==0?'selected':'' ?>>No</option></select></label></div><button>Save coupon</button></form><?php endforeach; ?>
+</section>
