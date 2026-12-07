@@ -33,7 +33,7 @@ final class RentalQuoteStore
     public function append(int $id,array $quote): void
     {
         if(!$this->pdo->inTransaction())throw new DomainException('A reservation transaction is required.');
-        $s=$this->pdo->prepare('SELECT COALESCE(MAX(revision),0) FROM vehicle_reservation_quotes WHERE reservation_id=?');
+        $s=$this->pdo->prepare('SELECT revision FROM vehicle_reservation_quotes WHERE reservation_id=? ORDER BY revision DESC LIMIT 1 FOR UPDATE');
         $s->execute([$id]);$revision=(int)$s->fetchColumn()+1;
         $s=$this->pdo->prepare('INSERT INTO vehicle_reservation_quotes(reservation_id,revision,quote,created_at) VALUES (?,?,?,UTC_TIMESTAMP())');
         $s->execute([$id,$revision,json_encode($quote,JSON_THROW_ON_ERROR)]);
