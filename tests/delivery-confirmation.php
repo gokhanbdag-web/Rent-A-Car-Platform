@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-foreach(['DeliveryRadius','DeliveryPolicy','RentalPeriod','RentalAvailability','VehicleReservationService','RentalOperations'] as $class)require dirname(__DIR__).'/app/Core/'.$class.'.php';
+foreach(['RentalPricing','RentalQuoteStore','DeliveryRadius','DeliveryPolicy','RentalPeriod','RentalAvailability','VehicleReservationService','RentalOperations'] as $class)require dirname(__DIR__).'/app/Core/'.$class.'.php';
 use App\Core\DeliveryPolicy;
 use App\Core\RentalAvailability;
 use App\Core\VehicleReservationService;

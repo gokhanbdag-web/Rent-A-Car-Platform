@@ -93,9 +93,12 @@ final class RentalOperations
             if(!DeliveryPolicy::distance($policy,$pair['return'])['allowed'])throw new DomainException('Return address is outside the current delivery radius.');
             $endSql=$end->format('Y-m-d H:i:s');
             $this->assertFree((int)$unit['id'],$r['return_at'],$endSql,(int)$r['id']);
-            $cents=(int)str_replace('.','',(string)$r['daily_rate'])*$period->billableDays();
-            if($cents>99999999999999)throw new DomainException('Rental total exceeds supported limit.');
-            $total=intdiv($cents,100).'.'.str_pad((string)($cents%100),2,'0',STR_PAD_LEFT);
+            $quotes=new RentalQuoteStore($this->pdo);
+            $old=$quotes->latest((int)$r['id'],true);
+            if(!$old)throw new DomainException('Legacy reservation has no frozen quote. Review it manually before extending.');
+            $quote=RentalPricing::quote($period,$old['daily'],$old['currency'],$old['rules'],$old['pickup_km'],$old['return_km']);
+            $total=RentalPricing::money($quote['total']);
+            $quotes->append((int)$r['id'],$quote);
             $s=$this->pdo->prepare('UPDATE vehicle_reservations SET return_at=?,billable_days=?,total=? WHERE id=?');$s->execute([$endSql,$period->billableDays(),$total,$r['id']]);
         });
     }

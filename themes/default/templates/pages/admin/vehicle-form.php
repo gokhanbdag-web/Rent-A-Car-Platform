@@ -19,7 +19,8 @@ $id=(int)($model['id']??0);
 <label>Daily rate<input required type="number" min="0.01" max="9999999999.99" step="0.01" name="daily_rate" value="<?= $val('daily_rate') ?>"></label>
 <label>Currency<input required name="currency" maxlength="3" minlength="3" value="<?= $val('currency','TRY') ?>"></label>
 <?php if(!$vendorScope): ?><label>Rental partner<select name="vendor_id" <?= $id?'disabled':'' ?>><option value="0">Company fleet</option><?php foreach($vendors as $vendor): ?><option value="<?= (int)$vendor['id'] ?>" <?= (int)($model['vendor_id']??0)===(int)$vendor['id']?'selected':'' ?>><?= e($vendor['business_name']) ?></option><?php endforeach; ?></select></label>
-<?php if($id): ?><input type="hidden" name="vendor_id" value="<?= (int)($model['vendor_id']??0) ?>"><?php endif; ?><?php endif; ?>
+<?php if($id): ?>
+<?php \App\Core\ThemeManager::renderPartial('components/rental-pricing-form.php',get_defined_vars()); ?><input type="hidden" name="vendor_id" value="<?= (int)($model['vendor_id']??0) ?>"><?php endif; ?><?php endif; ?>
 </div><button type="submit">Save vehicle model</button></form>
 <?php if($id): ?>
 <h2>Physical fleet units</h2>

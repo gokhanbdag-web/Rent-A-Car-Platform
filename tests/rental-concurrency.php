@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-foreach(['DeliveryRadius','DeliveryPolicy','RentalPeriod','RentalAvailability','VehicleReservationService'] as $class)require dirname(__DIR__).'/app/Core/'.$class.'.php';
+foreach(['RentalPricing','RentalQuoteStore','DeliveryRadius','DeliveryPolicy','RentalPeriod','RentalAvailability','VehicleReservationService'] as $class)require dirname(__DIR__).'/app/Core/'.$class.'.php';
 use App\Core\RentalAvailability;
 use App\Core\VehicleReservationService;
 function connection():PDO{return new PDO('mysql:host=127.0.0.1;dbname=rental_test','root',getenv('MYSQL_PWD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);}

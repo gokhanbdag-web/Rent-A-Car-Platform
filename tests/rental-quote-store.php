@@ -1,0 +1,24 @@
+<?php
+declare(strict_types=1);
+foreach(['RentalPricing','RentalQuoteStore','FleetManager','DeliveryRadius','DeliveryPolicy','RentalPeriod','RentalAvailability','VehicleReservationService','RentalOperations'] as $class)require dirname(__DIR__).'/app/Core/'.$class.'.php';
+use App\Core\RentalQuoteStore;
+use App\Core\FleetManager;
+use App\Core\RentalAvailability;
+use App\Core\VehicleReservationService;
+use App\Core\RentalOperations;
+$pdo=new PDO('mysql:host=127.0.0.1;dbname=rental_test','root',getenv('MYSQL_PWD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+$pdo->exec("INSERT INTO users(username,email,password_hash,role,status,created_at) VALUES ('Quote test','quote-test@example.invalid','disabled','customer','active',NOW())");$customer=(int)$pdo->lastInsertId();
+$pdo->exec("INSERT INTO vehicle_models(make,model,model_year,segment,transmission,fuel_type,seats,daily_rate,status) VALUES ('Quote','Test',2026,'economy','automatic','petrol',5,100,'published')");$model=(int)$pdo->lastInsertId();
+$pdo->prepare("INSERT INTO fleet_units(vehicle_model_id,registration_plate) VALUES (?,'QUOTE-1')")->execute([$model]);
+$quotes=new RentalQuoteStore($pdo);$fleet=new FleetManager($pdo);$quotes->saveRules($fleet,$model,['discount'=>'10','tax'=>'20','delivery_flat'=>'5','km_per_day'=>'100']);
+$tz=new DateTimeZone('Europe/Istanbul');$start=(new DateTimeImmutable('+10 days',$tz))->format('Y-m-d');$end=(new DateTimeImmutable('+11 days',$tz))->format('Y-m-d');$extended=(new DateTimeImmutable('+12 days',$tz))->format('Y-m-d');
+$address=['label'=>'Test address','lat'=>38.4,'lon'=>27.1];$service=new VehicleReservationService($pdo);
+$r=$service->hold($customer,$model,RentalAvailability::period($start.'T10:00',$end.'T10:00'),bin2hex(random_bytes(16)),$address,$address);
+if($r['quote']['total']!==12000||$r['quote']['included_km']!==100)throw new RuntimeException('Quote snapshot incorrect.');
+$quotes->saveRules($fleet,$model,['tax'=>'99']);$pdo->prepare('UPDATE vehicle_models SET daily_rate=999 WHERE id=?')->execute([$model]);
+$ops=new RentalOperations($pdo);$ops->confirm($r['reference']);
+if($service->find($customer,$r['reference'])['quote']['total']!==12000)throw new RuntimeException('Frozen quote changed.');
+$ops->extend($r['reference'],$extended.'T10:00');
+$current=$service->find($customer,$r['reference']);if($current['quote']['total']!==22800||$current['quote']['included_km']!==200)throw new RuntimeException('Extension ignored frozen rates.');
+$s=$pdo->prepare('SELECT quote FROM vehicle_reservation_quotes WHERE reservation_id=? ORDER BY revision');$s->execute([$r['id']]);$rows=$s->fetchAll(PDO::FETCH_COLUMN);if(count($rows)!==2||json_decode($rows[0],true)['total']!==12000)throw new RuntimeException('Original quote overwritten.');
+echo "Immutable quote revisions passed\n";

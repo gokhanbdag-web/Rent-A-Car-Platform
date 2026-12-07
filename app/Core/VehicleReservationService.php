@@ -51,14 +51,15 @@ final class VehicleReservationService
             }
             if($unitId===null)throw new DomainException('No fleet unit is available for these times.');
             $rate=(string)$model['daily_rate'];
-            if(!preg_match('/^\d{1,10}\.\d{2}$/D',$rate)||((int)str_replace('.','',$rate))<=0)throw new DomainException('Invalid vehicle rate.');
-            $cents=(int)str_replace('.','',$rate)*$period->billableDays();
-            if($cents>99999999999999)throw new DomainException('Rental total exceeds supported limit.');
-            $total=intdiv($cents,100).'.'.str_pad((string)($cents%100),2,'0',STR_PAD_LEFT);
+            $quotes=new RentalQuoteStore($this->pdo);
+            $quote=RentalPricing::quote($period,RentalPricing::cents($rate),$model['currency'],$quotes->rules($modelId,true),$delivery['pickup']['distance'],$delivery['return']['distance']);
+            $total=RentalPricing::money($quote['total']);
             $reference=bin2hex(random_bytes(16));
             $s=$this->pdo->prepare("INSERT INTO vehicle_reservations(reference,request_key,customer_id,fleet_unit_id,vehicle_model_id,pickup_at,return_at,billable_days,daily_rate,total,currency,status,expires_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,'held',DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE),UTC_TIMESTAMP())");
             $s->execute([$reference,$requestKey,$customerId,$unitId,$modelId,$bounds[1],$bounds[0],$period->billableDays(),$rate,$total,$model['currency']]);
-            $deliveryPolicy->recordPair((int)$this->pdo->lastInsertId(),$delivery);
+            $reservationId=(int)$this->pdo->lastInsertId();
+            $deliveryPolicy->recordPair($reservationId,$delivery);
+            $quotes->append($reservationId,$quote);
             $this->pdo->commit();
             return $this->find($customerId,$reference);
         }catch(\Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}
@@ -69,6 +70,7 @@ final class VehicleReservationService
         $s=$this->pdo->prepare("SELECT r.*,v.make,v.model,d.address AS delivery_address,d.distance_km,ret.address AS return_address,ret.distance_km AS return_distance_km,CASE WHEN r.status='held' AND r.expires_at<=UTC_TIMESTAMP() THEN 'expired' ELSE r.status END AS effective_status FROM vehicle_reservations r JOIN vehicle_models v ON v.id=r.vehicle_model_id LEFT JOIN rental_delivery_addresses d ON d.reservation_id=r.id LEFT JOIN rental_return_addresses ret ON ret.reservation_id=r.id WHERE r.customer_id=? AND r.reference=?");
         $s->execute([$customerId,$reference]);$row=$s->fetch(PDO::FETCH_ASSOC);
         if(!$row)throw new DomainException('Reservation not found.');
+        $row['quote']=(new RentalQuoteStore($this->pdo))->latest((int)$row['id']);
         return $row;
     }
 
