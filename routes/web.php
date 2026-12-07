@@ -563,6 +563,7 @@ $vehicleSuggestions = static function (): void {
     }
     echo json_encode(['items'=>$items], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
 };
+require __DIR__.'/vehicle-reservation-routes.php';
 $router->get('/api/vehicles/suggest', $vehicleSuggestions);
 $router->get('/api/villas/suggest', $vehicleSuggestions);
 

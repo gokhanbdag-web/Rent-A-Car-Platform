@@ -38,9 +38,12 @@ jobs:
           mysql -h127.0.0.1 -uroot rental_test < tests/fleet-schema.sql
           mysql -h127.0.0.1 -uroot rental_test < database/migrations/069_vehicle_equipment_media.sql
           mysql -h127.0.0.1 -uroot rental_test < database/migrations/069_vehicle_equipment_media.sql
+          mysql -h127.0.0.1 -uroot rental_test < database/migrations/070_vehicle_reservations.sql
+          mysql -h127.0.0.1 -uroot rental_test < database/migrations/070_vehicle_reservations.sql
           php tests/vehicle-catalog.php
           php tests/fleet-manager.php
           php tests/vehicle-extras.php
+          php tests/vehicle-reservations.php
           mysql -h127.0.0.1 -uroot rental_test < database/migrations/044_ical_calendar_sync.sql
           mysql -h127.0.0.1 -uroot rental_test < database/migrations/055_calendar_sync_logs.sql
           mysql -h127.0.0.1 -uroot rental_test < tests/calendar-removal-seed.sql
