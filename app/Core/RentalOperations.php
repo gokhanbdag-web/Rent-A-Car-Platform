@@ -93,10 +93,37 @@ final class RentalOperations
             if(!DeliveryPolicy::distance($policy,$pair['return'])['allowed'])throw new DomainException('Return address is outside the current delivery radius.');
             $endSql=$end->format('Y-m-d H:i:s');
             $this->assertFree((int)$unit['id'],$r['return_at'],$endSql,(int)$r['id']);
-            $cents=(int)str_replace('.','',(string)$r['daily_rate'])*$period->billableDays();
-            if($cents>99999999999999)throw new DomainException('Rental total exceeds supported limit.');
-            $total=intdiv($cents,100).'.'.str_pad((string)($cents%100),2,'0',STR_PAD_LEFT);
+            $s=$this->pdo->prepare('SELECT reservation_id FROM rental_mileage_assessments WHERE reservation_id=? FOR UPDATE');$s->execute([$r['id']]);
+            if($s->fetchColumn())throw new DomainException('A mileage assessment already exists.');
+            $quotes=new RentalQuoteStore($this->pdo);
+            $old=$quotes->latest((int)$r['id'],true);
+            if(!$old)throw new DomainException('Legacy reservation has no frozen quote. Review it manually before extending.');
+            $quote=RentalPricing::quote($period,$old['daily'],$old['currency'],$old['rules'],$old['pickup_km'],$old['return_km'],$old['coupon']??null);
+            $total=RentalPricing::money($quote['total']);
+            $quotes->append((int)$r['id'],$quote);
             $s=$this->pdo->prepare('UPDATE vehicle_reservations SET return_at=?,billable_days=?,total=? WHERE id=?');$s->execute([$endSql,$period->billableDays(),$total,$r['id']]);
+        });
+    }
+
+    public function assessMileage(string $reference,int $pickup,int $return): array
+    {
+        return $this->transaction(function()use($reference,$pickup,$return):array{
+            [$r]=$this->lockReservation($reference);
+            if(!in_array($r['status'],['confirmed','active','completed'],true)||$r['return_at']>(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('Y-m-d H:i:s'))throw new DomainException('Mileage assessment is available after the scheduled return.');
+            $s=$this->pdo->prepare('SELECT pickup_odometer,return_odometer,assessment FROM rental_mileage_assessments WHERE reservation_id=? FOR UPDATE');$s->execute([$r['id']]);$old=$s->fetch(PDO::FETCH_ASSOC);
+            if($old){
+                if((int)$old['pickup_odometer']!==$pickup||(int)$old['return_odometer']!==$return)throw new DomainException('Mileage already assessed. Review manually.');
+                $assessment=json_decode($old['assessment'],true,512,JSON_THROW_ON_ERROR);
+                ksort($assessment);
+                return $assessment;
+            }
+            $quote=(new RentalQuoteStore($this->pdo))->latest((int)$r['id'],true);
+            if(!$quote)throw new DomainException('No frozen mileage tariff.');
+            $assessment=RentalMileage::calculate($quote,$pickup,$return);
+            // MySQL JSON object key order is not stable across persistence.
+            ksort($assessment);
+            $s=$this->pdo->prepare('INSERT INTO rental_mileage_assessments(reservation_id,pickup_odometer,return_odometer,assessment,created_at) VALUES (?,?,?,?,UTC_TIMESTAMP())');$s->execute([$r['id'],$pickup,$return,json_encode($assessment,JSON_THROW_ON_ERROR)]);
+            return $assessment;
         });
     }
 

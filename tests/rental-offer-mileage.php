@@ -1,0 +1,36 @@
+<?php
+declare(strict_types=1);
+foreach(['RentalPricing','RentalQuoteStore','RentalCoupons','RentalPriceOffer','RentalMileage','FleetManager','DeliveryRadius','DeliveryPolicy','RentalPeriod','RentalAvailability','VehicleReservationService','RentalOperations'] as $class)require dirname(__DIR__).'/app/Core/'.$class.'.php';
+use App\Core\RentalPricing;
+use App\Core\RentalMileage;
+use App\Core\RentalCoupons;
+use App\Core\RentalPriceOffer;
+use App\Core\RentalQuoteStore;
+use App\Core\FleetManager;
+use App\Core\RentalAvailability;
+use App\Core\RentalOperations;
+$pdo=new PDO('mysql:host=127.0.0.1;dbname=rental_test','root',getenv('MYSQL_PWD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+$pdo->exec("INSERT INTO users(username,email,password_hash,role,status,created_at) VALUES ('Offer test','offer-test@example.invalid','disabled','customer','active',NOW())");$customer=(int)$pdo->lastInsertId();
+$pdo->exec("INSERT INTO vehicle_models(make,model,model_year,segment,transmission,fuel_type,seats,daily_rate,status) VALUES ('Offer','Test',2026,'economy','automatic','petrol',5,100,'published')");$model=(int)$pdo->lastInsertId();
+$pdo->prepare("INSERT INTO fleet_units(vehicle_model_id,registration_plate) VALUES (?,'OFFER-1')")->execute([$model]);
+$fleet=new FleetManager($pdo);$rules=new RentalQuoteStore($pdo);$rules->saveRules($fleet,$model,['discount'=>'10','tax'=>'20','km_per_day'=>'100','extra_km'=>'2']);
+$tz=new DateTimeZone('Europe/Istanbul');$now=new DateTimeImmutable('now',$tz);$coupon=['code'=>'SAVE20','discount'=>'20','starts_at'=>$now->modify('-1 day')->format('Y-m-d\TH:i'),'ends_at'=>$now->modify('+1 day')->format('Y-m-d\TH:i'),'enabled'=>'1'];$coupons=new RentalCoupons($pdo);$coupons->save($fleet,$model,$coupon);
+$period=RentalAvailability::period($now->modify('+10 days')->format('Y-m-d\T10:00'),$now->modify('+11 days')->format('Y-m-d\T10:00'));
+$a=['lon'=>27,'label'=>'Office','lat'=>38.4];$offers=new RentalPriceOffer($pdo);
+$reject=static function(callable $fn):void{try{$fn();throw new RuntimeException('Expected rejection');}catch(DomainException $e){}};
+$reject(fn()=>$offers->create($customer,$model,$period,$a,$a,'INVALID'));
+$offer=$offers->create($customer,$model,$period,$a,$a,'save20');$q=$offer['payload']['quote'];
+if($q['total']!==8640||$q['coupon_discount']!==1800)throw new RuntimeException('Coupon calculation failed.');
+$s=$pdo->prepare('SELECT COUNT(*) FROM vehicle_reservations WHERE vehicle_model_id=?');$s->execute([$model]);if((int)$s->fetchColumn()!==0)throw new RuntimeException('Offer allocated a unit prematurely.');
+$reject(fn()=>$offers->accept($customer+1,$model,$offer['token']));
+$expired=$offers->create($customer,$model,$period,$a,$a,'');$pdo->prepare('UPDATE rental_price_offers SET expires_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 MINUTE) WHERE token=?')->execute([$expired['token']]);$reject(fn()=>$offers->accept($customer,$model,$expired['token']));
+$coupon['enabled']='0';$coupons->save($fleet,$model,$coupon);$rules->saveRules($fleet,$model,['tax'=>'99']);$pdo->prepare('UPDATE vehicle_models SET daily_rate=999 WHERE id=?')->execute([$model]);
+$r=$offers->accept($customer,$model,$offer['token']);if($r['quote']['total']!==8640||(float)$r['total']!==86.4)throw new RuntimeException('Accepted offer was repriced.');
+$again=$offers->accept($customer,$model,$offer['token']);if($again['reference']!==$r['reference'])throw new RuntimeException('Offer replay allocated again.');
+$m=RentalMileage::calculate($q,1000,1150);if($m['excess_km']!==50||$m['total']!==12000)throw new RuntimeException('Mileage calculation failed.');
+try{RentalMileage::calculate($q,1000,999);throw new RuntimeException('Decreasing odometer accepted');}catch(InvalidArgumentException $e){}
+$ops=new RentalOperations($pdo);$ops->confirm($r['reference']);$reject(fn()=>$ops->assessMileage($r['reference'],1000,1150));
+$pdo->prepare("UPDATE vehicle_reservations SET pickup_at=DATE_SUB(NOW(),INTERVAL 2 DAY),return_at=DATE_SUB(NOW(),INTERVAL 1 DAY) WHERE id=?")->execute([$r['id']]);
+$m=$ops->assessMileage($r['reference'],1000,1150);if($m['total']!==12000||$ops->assessMileage($r['reference'],1000,1150)!==$m)throw new RuntimeException('Mileage snapshot failed.');
+$reject(fn()=>$ops->assessMileage($r['reference'],1000,1160));
+echo "Offer acceptance, coupon and mileage assessment passed\n";
