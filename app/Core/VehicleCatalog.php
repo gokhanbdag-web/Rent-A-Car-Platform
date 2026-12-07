@@ -45,7 +45,7 @@ final class VehicleCatalog
             $unit .= ' AND '.RentalAvailability::freeUnitSql();
             $start=$filters['check_in'].' '.(($filters['pickup_time']??'')?:'00:00').':00';
             $end=$filters['check_out'].' '.(($filters['return_time']??'')?:'00:00').':00';
-            $params=[$end,$start,$end,$start];
+            $params=[$end,$start,$end,$start,$end,$start];
         }
         $where = "v.status='published' AND (v.vendor_id IS NULL OR EXISTS (SELECT 1 FROM vendors b WHERE b.id=v.vendor_id AND b.status='approved')) AND EXISTS (SELECT 1 FROM fleet_units u WHERE ".$unit.")";
         if ($filters['q'] !== '') {

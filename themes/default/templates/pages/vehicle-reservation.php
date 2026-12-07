@@ -7,7 +7,7 @@
 <p>Status: <?= e($reservation['effective_status']) ?></p>
 <p>Pickup: <?= e($reservation['pickup_at']) ?> · Return: <?= e($reservation['return_at']) ?> (Türkiye time)</p>
 <p><?= (int)$reservation['billable_days'] ?> days · <?= e($reservation['total'].' '.$reservation['currency']) ?> base rental total</p>
-<?php if($reservation['effective_status']==='held'): ?><p>This temporary hold expires at <?= e($reservation['expires_at']) ?> UTC. Payment and final confirmation are not enabled yet.</p>
+<?php if($reservation['effective_status']==='held'): ?><p>This temporary hold expires at <?= e($reservation['expires_at']) ?> UTC. The rental operator may confirm this hold manually. Online payment is not enabled yet.</p>
 <form method="post" action="<?= e(app_url('/rental-reservations/'.$reservation['reference'].'/cancel')) ?>"><?= csrf_field() ?><button type="submit">Release reservation hold</button></form><?php endif; ?>
 <?php else: ?>
 <h1><?= e($vehicle['make'].' '.$vehicle['model']) ?></h1><p><?= e($vehicle['daily_rate'].' '.$vehicle['currency']) ?> / day. Rental days are rounded up per 24 hours.</p>

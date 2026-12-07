@@ -36,7 +36,10 @@ final class VehicleReservationService
             $unitId=null;
             $legacy=$this->pdo->prepare("SELECT id FROM rental_allocations WHERE fleet_unit_id=? AND status NOT IN ('cancelled','rejected','expired','released','completed') AND pickup_at < ? AND return_at > ? LIMIT 1 FOR UPDATE");
             $current=$this->pdo->prepare("SELECT id FROM vehicle_reservations WHERE fleet_unit_id=? AND (status IN ('confirmed','active') OR (status='held' AND expires_at>UTC_TIMESTAMP())) AND pickup_at < ? AND return_at > ? LIMIT 1 FOR UPDATE");
+            $maintenance=$this->pdo->prepare('SELECT id FROM fleet_maintenance_blocks WHERE fleet_unit_id=? AND starts_at < ? AND ends_at > ? LIMIT 1 FOR UPDATE');
             foreach($units as $unit){
+                $maintenance->execute([$unit,$bounds[0],$bounds[1]]);
+                if($maintenance->fetchColumn())continue;
                 $legacy->execute([$unit,$bounds[0],$bounds[1]]);
                 if($legacy->fetchColumn())continue;
                 $current->execute([$unit,$bounds[0],$bounds[1]]);

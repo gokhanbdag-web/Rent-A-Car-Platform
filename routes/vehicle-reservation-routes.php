@@ -40,3 +40,5 @@ $router->post('/rental-reservations/{reference}/cancel',static function(array $p
     (new VehicleReservationService(Database::connection()))->cancelHold((int)Auth::user()['id'],$reference);
     redirect('/rental-reservations/'.$reference);
 });
+
+require __DIR__.'/admin-rental-routes.php';

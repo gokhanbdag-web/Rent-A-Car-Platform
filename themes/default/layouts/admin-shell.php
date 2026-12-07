@@ -17,7 +17,7 @@ return static function (string $html, string $requestPath, string $platformMode)
             'Management' => [
                 '/admin' => 'Overview',
                 '/admin/vehicles' => 'Vehicle inventory',
-                '/admin/bookings' => 'Bookings',
+                '/admin/rental-reservations' => 'Vehicle reservations',
                 '/admin/cancellations' => 'Cancellation requests',
                 '/admin/finance' => 'Finance and payments',
                 '/admin/users' => 'Users',
@@ -127,7 +127,7 @@ return static function (string $html, string $requestPath, string $platformMode)
             '/admin/vehicles' => '⌂',
             '/admin/categories' => '▤',
             '/admin/amenities' => '✧',
-            '/admin/bookings' => '▣',
+            '/admin/rental-reservations' => '▣',
             '/admin/cancellations' => '↩',
             '/admin/finance' => '₺',
             '/admin/users' => '♙',
